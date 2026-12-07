@@ -149,10 +149,39 @@ def _dedupe_closings(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
 
 
+_PHONE = re.compile(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}")
+
+
+def _phones(text: str) -> set[str]:
+    """Phone numbers in a text, as their last 10 digits ("438-844-5989", "(438) 844 5989" → "4388445989")."""
+    return {re.sub(r"\D", "", m.group(0))[-10:] for m in _PHONE.finditer(text)}
+
+
+def trim_signature(signature: str, body: str) -> str:
+    """The signature without the lines that repeat a phone number already given in the e-mail ("Pourriez-vous me
+    rappeler au 438-844-5989 ?" → no « N'hésitez pas à m'appeler au 438-844-5989 »)."""
+    said = _phones(body)
+    if not said:
+        return signature
+    kept = [ln for ln in signature.split("\n") if not (_phones(ln) and _phones(ln) <= said and not is_closing_line(ln))]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
+
+
+def _paragraph_signature(signature: str) -> bool:
+    """A signature that starts with a sentence ("N'hésitez pas à m'appeler…") is a paragraph of its own, always
+    after an empty line — unlike a name under the closing ("Merci,\nHugo")."""
+    first = (_lines(signature) or [""])[0]
+    return len(first.split()) >= 4 and first.rstrip().endswith((".", "!", "?"))
+
+
+def _separator(signature: str, blank_line: bool, had_blank: bool = False) -> str:
+    return "\n\n" if blank_line or had_blank or _paragraph_signature(signature) else "\n"
+
+
 def place_signature(text: str, signature: str, blank_line: bool) -> str:
-    """The configured signature already in the e-mail (the AI wrote it, e.g. the preset's instructions quote it) is
-    put on its own line — after an empty line when the option is on — instead of staying glued to the last
-    paragraph ("… vous faire.\nN'hésitez pas à m'appeler…")."""
+    """The configured signature already in the e-mail (the AI wrote it, or an older home PC added it glued) is put
+    on its own line — as its own paragraph for a sentence-like signature or with the empty-line option — and its
+    phone line is dropped when the e-mail already gave that number."""
     first = (_signature_lines(signature) or [""])[0].strip()
     if not first or not text:
         return text
@@ -163,26 +192,36 @@ def place_signature(text: str, signature: str, blank_line: bool) -> str:
     before = raw_before.rstrip()
     if not before:
         return text
+    tail = text[idx:]
+    if _phones(first) and _phones(first) <= _phones(before):   # the number was already given in the e-mail
+        rest = tail[len(first):].lstrip("\n").lstrip()
+        if not rest:
+            return before
+        return f"{before}\n\n{rest}"
     had_blank = "\n\n" in raw_before[len(before):]
-    sep = "\n\n" if blank_line or had_blank else "\n"
-    return f"{before}{sep}{text[idx:]}"
+    return f"{before}{_separator(signature, blank_line, had_blank)}{tail}"
 
 
 def finish_signature(text: str, signature: str, add: bool, blank_line: bool = False) -> str:
     """Appends the configured signature after the closing formula, unless one is already there.
 
     If the signature has its own closing ("N'hésitez pas à m'appeler…\nMerci et à bientôt !"), the closing the
-    AI wrote is removed first: the e-mail ends with the signature's, once.
-    blank_line: an empty line between the closing ("Merci,") and the signature (Réglages of the signature)."""
+    AI wrote is removed first: the e-mail ends with the signature's, once. Its lines repeating a phone number the
+    e-mail already gives are left out. A signature starting with a sentence is its own paragraph (empty line
+    before it); blank_line adds that empty line for any signature (e.g. before a name under "Merci,")."""
     signature = signature.strip()
     text = text.rstrip()
     if not add or not signature:
         return text
     if ends_with_signature(text, signature):
         return _dedupe_closings(place_signature(text, signature, blank_line))
+    sep = _separator(signature, blank_line)
+    signature = trim_signature(signature, text)
+    if not signature:
+        return text
     if any(is_closing_line(ln) for ln in _lines(signature)):
         text = _drop_trailing_closings(text)
-    return _dedupe_closings(f"{text}{chr(10) * (2 if blank_line else 1)}{signature}")
+    return _dedupe_closings(f"{text}{sep}{signature}")
 
 
 # ---- subject ---------------------------------------------------------------------------------------

@@ -161,3 +161,24 @@ def test_subject_is_one_coherent_line():
     src = "le relevé Moneris de Dalin pour une analyse comparative"
     assert not compose.subject_ok("Relevé Moneris Dalin : analyse comparative", src)   # → asks again
     assert compose.subject_ok("Analyse comparative du relevé Moneris de Dalin", src)
+
+
+SIG_PHONE = "N'hésitez pas à m'appeler au 438-555-0100 pour toute question.\n\nMerci et à bientôt!"
+
+
+def test_phone_already_given_drops_that_signature_line():
+    """Screenshot case: « Pourriez-vous me rappeler au … ? » then the signature repeated the same number."""
+    body = "Bonjour Jean-François,\n\nDésolé du délai.\n\nPourriez-vous me rappeler au 438-555-0100 ?"
+    out = compose.finish_signature(body, SIG_PHONE, True, blank_line=False)
+    assert out == body + "\n\nMerci et à bientôt!"
+    glued = body + "\nN'hésitez pas à m'appeler au 438-555-0100 pour toute question.\n\nMerci et à bientôt!"
+    assert compose.place_signature(glued, SIG_PHONE, False) == body + "\n\nMerci et à bientôt!"
+    assert compose.trim_signature(SIG_PHONE, "appelez le (438) 555 0100") == "Merci et à bientôt!"
+
+
+def test_sentence_signature_is_always_its_own_paragraph():
+    body = "Bonjour,\n\nJe vous écris pour la soumission.\n\nMerci,"
+    out = compose.finish_signature(body, SIG_PHONE, True, blank_line=False)   # option off: still a paragraph
+    assert "soumission.\n\nN'hésitez pas" in out and out.endswith("Merci et à bientôt!")
+    assert compose.finish_signature("Bonjour,\n\nC'est noté.\n\nMerci,", "Hugo Da Silva", True) == \
+        "Bonjour,\n\nC'est noté.\n\nMerci,\nHugo Da Silva"                        # a name stays under the closing

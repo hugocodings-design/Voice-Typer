@@ -1,6 +1,6 @@
 {
-  "version": "0.20.8",
-  "fr": "Courriels : signature toujours sur sa ligne et objet en une seule phrase sans « : ». Réglages → Mises à jour montre quelle copie tourne et prévient s'il en reste une ancienne (cause du retour à une vieille version au redémarrage) ; le démarrage avec Windows lance toujours la copie à jour",
-  "en": "Emails: signature always on its own line and a one-phrase subject without \":\". Settings → Updates shows which copy runs and warns about an older one left on the PC (why a restart brought back an old version); start with Windows always launches the updated copy",
+  "version": "0.20.9",
+  "fr": "Signature : toujours un paragraphe à part, et la ligne avec votre numéro de téléphone est retirée si vous l'avez déjà donné dans le courriel",
+  "en": "Signature: always its own paragraph, and the line with your phone number is left out when you already gave it in the email",
   "required": false
 }

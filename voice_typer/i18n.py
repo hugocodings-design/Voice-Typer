@@ -825,7 +825,7 @@ STRINGS["fr"].update({
     "wr_sig_blank_line": "Laisser une ligne vide entre la formule de politesse et la signature",
     "wr_signature_en": "Signature pour les courriels en anglais (facultatif ; vide = la même signature). La langue "
                        "est celle que vous parlez, détectée à chaque dictée.",
-    "wr_subject": "Générer un objet de courriel (première ligne « Objet : … »)",
+    "wr_subject": "Générer un objet de courriel (seul sur la première ligne)",
     "wr_expand": "Ouvrir en grand",
     "wr_expand_title": "Consignes pour l'IA — {name}",
     "wr_expand_ok": "Valider",
@@ -930,7 +930,7 @@ STRINGS["en"].update({
     "wr_sig_blank_line": "Leave an empty line between the closing and the signature",
     "wr_signature_en": "Signature for emails written in English (optional; empty = the same signature). The "
                        "language is the one you speak, detected at each dictation.",
-    "wr_subject": "Write an e-mail subject (first line \"Subject: …\")",
+    "wr_subject": "Write an e-mail subject (alone on the first line)",
     "wr_expand": "Open large",
     "wr_expand_title": "Instructions for the AI — {name}",
     "wr_expand_ok": "Done",
