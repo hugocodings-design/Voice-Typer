@@ -106,12 +106,12 @@ def test_subject_source_keeps_only_the_content():
 
 def test_subject_quality_check():
     src = "Le terminal du Café Lina ne se connecte plus depuis ce matin. Pouvez-vous envoyer un technicien ?"
-    assert compose.subject_ok("Café Lina : terminal hors ligne, technicien demandé", src)
+    assert compose.subject_ok("Terminal hors ligne au Café Lina, technicien demandé", src)
     assert not compose.subject_ok("Suivi", src)                                   # too short / generic
     assert not compose.subject_ok("Demande d'information", src)                   # 2 words
     assert not compose.subject_ok("Soumission pour trois terminaux livraison incluse", src)   # not this email
-    assert not compose.subject_ok("Café Lina : terminal hors ligne, technicien demandé", src,
-                                  examples=("Café Lina : terminal hors ligne, technicien demandé",))
+    assert not compose.subject_ok("Terminal hors ligne au Café Lina, technicien demandé", src,
+                                  examples=("Terminal hors ligne au Café Lina, technicien demandé",))
 
 
 def test_no_objet_label_ever():
@@ -133,3 +133,31 @@ def test_objet_label_never_reaches_the_email():
     body = "Bonjour,\n\nL'objet de ma demande : la visite."
     assert compose.drop_subject_label(body) == body                     # a sentence is never touched
     assert compose.drop_subject_label("") == ""
+
+
+SIG_HUGO = "N'hésitez pas à m'appeler au 438-555-0100 pour toute question.\n\nMerci et à bientôt!"
+
+
+def test_signature_written_by_the_ai_gets_its_own_line():
+    """Screenshot case: the AI quoted the signature itself, glued to the last paragraph."""
+    body = ("Bonjour Dalin,\n\nJe vous ferai la meilleure offre.\nN'hésitez pas à m'appeler au 438-555-0100 pour "
+            "toute question.\n\nMerci et à bientôt!")
+    out = compose.finish_signature(body, SIG_HUGO, True, blank_line=True)
+    assert "meilleure offre.\n\nN'hésitez pas" in out
+    assert compose.finish_signature(body, SIG_HUGO, True, blank_line=False).count("Merci et à bientôt") == 1
+    same_line = body.replace("offre.\nN'hésitez", "offre. N'hésitez")
+    assert "offre.\nN'hésitez" in compose.place_signature(same_line, SIG_HUGO, False)   # never on the same line
+    assert "offre.\n\nN'hésitez" in compose.place_signature(same_line, SIG_HUGO, True)
+
+
+def test_subject_is_one_coherent_line():
+    assert compose.clean_subject("Relevé Moneris Dalin : analyse comparative demandée") == \
+        "Relevé Moneris Dalin, analyse comparative demandée"
+    assert compose.clean_subject("Café du Port – terminal hors ligne") == "Café du Port, terminal hors ligne"
+    assert compose.clean_subject("Objet : CSP : nouvelle offre") == "CSP, nouvelle offre"
+    assert compose.clean_subject("Visite du technicien jeudi au Café du Port") == \
+        "Visite du technicien jeudi au Café du Port"
+    assert compose.clean_subject("Garage Morin : formulaire", one_line=False) == "Garage Morin : formulaire"
+    src = "le relevé Moneris de Dalin pour une analyse comparative"
+    assert not compose.subject_ok("Relevé Moneris Dalin : analyse comparative", src)   # → asks again
+    assert compose.subject_ok("Analyse comparative du relevé Moneris de Dalin", src)

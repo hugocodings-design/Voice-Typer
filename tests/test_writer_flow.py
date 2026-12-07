@@ -139,10 +139,10 @@ class SubjectWriter(FakeWriter):
 def test_vague_subject_gets_a_second_more_precise_try():
     body = ("Bonjour,\n\nLe terminal du Garage Tremblay ne se connecte plus depuis ce matin.\n\n"
             "Merci,")
-    w = SubjectWriter(body, ["Suivi", "Garage Tremblay : terminal hors ligne depuis ce matin"])
+    w = SubjectWriter(body, ["Suivi", "Terminal du Garage Tremblay hors ligne depuis ce matin"])
     out = w.rewrite("courriel au support le terminal du garage Tremblay ne se connecte plus depuis ce matin",
                     "Mets en forme.", "Hugo", True, True)
-    assert out.startswith("Garage Tremblay : terminal hors ligne depuis ce matin\n\n")
+    assert out.startswith("Terminal du Garage Tremblay hors ligne depuis ce matin\n\n")
     first_ask = w.calls[1][0]
     assert "Bonjour" not in first_ask and "Hugo" not in first_ask          # greeting / signature left out
     assert "garage Tremblay ne se connecte" in first_ask                   # the dictation gives the context
@@ -152,7 +152,7 @@ def test_vague_subject_gets_a_second_more_precise_try():
 
 def test_good_subject_needs_one_request_only():
     body = "Bonjour,\n\nLa livraison des 4 terminaux pour Fleurs Lina est reportée à jeudi.\n\nMerci,"
-    w = SubjectWriter(body, ["Fleurs Lina : livraison des 4 terminaux reportée à jeudi"])
+    w = SubjectWriter(body, ["Livraison des 4 terminaux de Fleurs Lina reportée à jeudi"])
     w.rewrite("dis que la livraison des 4 terminaux pour Fleurs Lina est reportée à jeudi", "x", "", False, True)
     assert len(w.calls) == 2
 
@@ -197,3 +197,16 @@ def test_chinese_never_reaches_the_email():
 
     assert compose.strip_cjk("au 1-88神通6-9906 extension 2") == "au 1-886-9906 extension 2"
     assert compose.strip_cjk("Café à Montréal, été") == "Café à Montréal, été"   # French accents untouched
+
+
+def test_a_subject_split_by_a_colon_is_asked_again():
+    body = "Bonjour Dalin,\n\nEnvoyez-moi votre relevé Moneris pour une analyse comparative.\n\nMerci,"
+    w = SubjectWriter(body, ["Relevé Moneris Dalin : analyse comparative",
+                             "Analyse comparative de votre relevé Moneris"])
+    out = w.rewrite("dis à Dalin de m'envoyer son relevé Moneris pour une analyse comparative", "x", "", False, True)
+    assert out.startswith("Analyse comparative de votre relevé Moneris\n\n")
+
+
+def test_examples_never_show_a_colon_subject():
+    for _q, subject in writer.SUBJECT_SHOTS_FR + writer.SUBJECT_SHOTS_EN:
+        assert ":" not in subject

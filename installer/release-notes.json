@@ -1,6 +1,6 @@
 {
-  "version": "0.20.7",
-  "fr": "Écriture IA : plus de caractères chinois dans les courriels (numéros de téléphone corrects)",
-  "en": "AI writing: no more Chinese characters in emails (phone numbers come out right)",
+  "version": "0.20.8",
+  "fr": "Courriels : la signature est toujours sur sa propre ligne (ligne vide respectée) et l'objet est une seule phrase, sans « : »",
+  "en": "Emails: the signature always starts on its own line (empty line respected) and the subject is one phrase, without \":\"",
   "required": false
 }

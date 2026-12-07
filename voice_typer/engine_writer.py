@@ -101,11 +101,26 @@ class WriterMixin:
                 if device and device != "cuda" and not getattr(self, "_warned_home_cpu", False):
                     self._warned_home_cpu = True   # once per session: the home graphics card is full
                     self._emit("home_ai_cpu")
-                return compose.strip_cjk(compose.drop_subject_label(out))   # a home PC on older code still wrote "Objet :"
+                return self._final_check(out, add_signature, subject)   # a home PC on older code still wrote "Objet :"
             except home.HomeError as exc:
                 self._home_result(False, str(exc))
-        return compose.strip_cjk(compose.drop_subject_label(
-            self.rewrite_local(text, instructions, self.config.signature, add_signature, subject)))
+        return self._final_check(
+            self.rewrite_local(text, instructions, self.config.signature, add_signature, subject),
+            add_signature, subject)
+
+    def _final_check(self, out: str, add_signature: bool, subject: bool) -> str:
+        """Last check on THIS PC, whoever wrote the e-mail (a home PC may run older code): no "Objet :" label, the
+        subject on one coherent line (no « Client : sujet »), the signature on its own line (empty line before it
+        when the option is on), no Chinese characters."""
+        out = compose.drop_subject_label(out)
+        if subject and out:
+            first, sep, rest = out.partition("\n")
+            out = compose.one_line_subject(first) + sep + rest
+        if add_signature:
+            for sig in (self.config.signature, self.config.signature_en):
+                if sig.strip():
+                    out = compose.place_signature(out, sig.strip(), self.config.signature_blank_line)
+        return compose.strip_cjk(out)
 
     def rewrite_local(self, text: str, instructions: str, signature: str, add_signature: bool = False,
                       subject: bool = False) -> str:

@@ -149,6 +149,25 @@ def _dedupe_closings(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
 
 
+def place_signature(text: str, signature: str, blank_line: bool) -> str:
+    """The configured signature already in the e-mail (the AI wrote it, e.g. the preset's instructions quote it) is
+    put on its own line — after an empty line when the option is on — instead of staying glued to the last
+    paragraph ("… vous faire.\nN'hésitez pas à m'appeler…")."""
+    first = (_signature_lines(signature) or [""])[0].strip()
+    if not first or not text:
+        return text
+    idx = text.lower().rfind(first.lower())
+    if idx <= 0 or len(text) - idx > len(signature) + 200:   # only at the end of the e-mail
+        return text
+    raw_before = text[:idx]
+    before = raw_before.rstrip()
+    if not before:
+        return text
+    had_blank = "\n\n" in raw_before[len(before):]
+    sep = "\n\n" if blank_line or had_blank else "\n"
+    return f"{before}{sep}{text[idx:]}"
+
+
 def finish_signature(text: str, signature: str, add: bool, blank_line: bool = False) -> str:
     """Appends the configured signature after the closing formula, unless one is already there.
 
@@ -160,21 +179,36 @@ def finish_signature(text: str, signature: str, add: bool, blank_line: bool = Fa
     if not add or not signature:
         return text
     if ends_with_signature(text, signature):
-        return _dedupe_closings(text)
+        return _dedupe_closings(place_signature(text, signature, blank_line))
     if any(is_closing_line(ln) for ln in _lines(signature)):
         text = _drop_trailing_closings(text)
     return _dedupe_closings(f"{text}{chr(10) * (2 if blank_line else 1)}{signature}")
 
 
 # ---- subject ---------------------------------------------------------------------------------------
-def clean_subject(raw: str) -> str:
+def one_line_subject(s: str) -> str:
+    """No « Client : sujet » / « A – B » / « A | B »: one coherent line. "Relevé Moneris Dalin : analyse comparative
+    demandée" → "Relevé Moneris Dalin, analyse comparative demandée" (last resort when the AI still splits it)."""
+    parts = [p.strip() for p in re.split(r"\s*[:|]\s*|\s+[–—-]\s+", s) if p.strip()]
+    if len(parts) < 2:
+        return s.strip()
+    out = parts[0]
+    for p in parts[1:]:
+        word = p.split()[0]
+        keep = len(word) > 1 and (word.isupper() or word[1:2].isupper())   # « CSP », « McDonald »
+        out += (" " if out.endswith(("?", "!", ",")) else ", ") + (p if keep else p[:1].lower() + p[1:])
+    return out
+
+
+def clean_subject(raw: str, one_line: bool = True) -> str:
+    """The subject alone: no label, quotes, stars, final period — and (one_line) never split by « : »."""
     s = (raw.strip().splitlines() or [""])[0].strip()
     s = re.sub(r"^(objet|subject|titre|title)\s*:\s*", "", s, flags=re.I)
     prev = None
     while prev != s:  # « Titre ». / "Title." / **Title** — peel quotes, stars and the final period
         prev = s
         s = s.strip(" «»\"'“”*\u00a0").rstrip(".").strip()
-    return s[:120]
+    return (one_line_subject(s) if one_line else s)[:120]
 
 
 def is_english(text: str) -> bool:
@@ -232,6 +266,8 @@ def subject_ok(subject: str, source: str, examples: tuple[str, ...] = ()) -> boo
     words come from it — not invented, not copied from the worked examples)."""
     words = subject.split()
     if not 3 <= len(words) <= 14:
+        return False
+    if re.search(r"[:|]|\s[–—-]\s", subject):   # « Client : sujet »: one coherent line wanted
         return False
     if re.sub(r"[^\w\s-]", "", subject.lower()).strip() in _GENERIC:
         return False
