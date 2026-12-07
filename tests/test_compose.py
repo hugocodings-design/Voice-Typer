@@ -146,7 +146,7 @@ def test_signature_written_by_the_ai_gets_its_own_line():
     assert "meilleure offre.\n\nN'hésitez pas" in out
     assert compose.finish_signature(body, SIG_HUGO, True, blank_line=False).count("Merci et à bientôt") == 1
     same_line = body.replace("offre.\nN'hésitez", "offre. N'hésitez")
-    assert "offre.\nN'hésitez" in compose.place_signature(same_line, SIG_HUGO, False)   # never on the same line
+    assert "offre.\n\nN'hésitez" in compose.place_signature(same_line, SIG_HUGO, False)   # own paragraph (0.20.9)
     assert "offre.\n\nN'hésitez" in compose.place_signature(same_line, SIG_HUGO, True)
 
 
