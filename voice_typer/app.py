@@ -482,6 +482,12 @@ def main() -> None:
     engine = Engine(config)
     if not cleaned["done_before"]:
         engine.cleanup_firewall_later()
+    try:   # start-with-Windows launching another (older) copy is what "went back to 0.20.6" after a restart
+        from voice_typer import copies
+
+        copies.repair_autostart()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
     updated = "--updated" in sys.argv
     Window(engine).run(start_hidden="--minimized" in sys.argv or updated, updated=updated)
     # The window is closed: end the process for real. Library threads (keyboard hooks, tray, audio) could

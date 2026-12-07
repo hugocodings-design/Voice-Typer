@@ -16,6 +16,15 @@ def _command() -> str:
     return f'"{pythonw}" "{RUN_SCRIPT}" --minimized'
 
 
+def registered_command() -> str:
+    """What Windows launches at sign-in ("" when off)."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
+            return str(winreg.QueryValueEx(key, VALUE)[0])
+    except OSError:
+        return ""
+
+
 def is_enabled() -> bool:
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:

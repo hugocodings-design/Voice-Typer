@@ -189,6 +189,21 @@ class UpdatesMixin:
     def _upd_card(self, body, pad) -> None:
         c = self._card(body, self.t("upd_card"), **pad)
         ttk.Label(c, text=self.t("upd_current", version=__version__)).pack(anchor="w")
+        from voice_typer import copies, portable
+
+        exe = copies.current_exe()
+        if exe is not None:
+            kind = self.t("upd_copy_portable" if portable.is_portable() else "upd_copy_installed")
+            ttk.Label(c, text=self.t("upd_copy_here", kind=kind, path=str(exe.parent)), style="Muted.TLabel",
+                      wraplength=680, justify="left").pack(anchor="w", pady=(2, 0))
+            try:
+                others = copies.other_copies(exe)
+            except Exception:  # noqa: BLE001
+                others = []
+            if others:
+                listed = "\n".join(f"• {p.parent} ({d:%Y-%m-%d})" for p, d in others)
+                ttk.Label(c, text=self.t("upd_copy_others", list=listed), wraplength=680, justify="left",
+                          foreground=self.pal.get("busy", "#d97706")).pack(anchor="w", pady=(6, 0))
         self.auto_update_var = tk.BooleanVar(value=self.config.auto_update)
         ttk.Checkbutton(c, text=self.t("upd_auto"), style="Switch.TCheckbutton", variable=self.auto_update_var,
                         command=self._upd_on_auto).pack(anchor="w", pady=(10, 0))

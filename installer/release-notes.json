@@ -1,6 +1,6 @@
 {
   "version": "0.20.8",
-  "fr": "Courriels : la signature est toujours sur sa propre ligne (ligne vide respectée) et l'objet est une seule phrase, sans « : »",
-  "en": "Emails: the signature always starts on its own line (empty line respected) and the subject is one phrase, without \":\"",
+  "fr": "Courriels : signature toujours sur sa ligne et objet en une seule phrase sans « : ». Réglages → Mises à jour montre quelle copie tourne et prévient s'il en reste une ancienne (cause du retour à une vieille version au redémarrage) ; le démarrage avec Windows lance toujours la copie à jour",
+  "en": "Emails: signature always on its own line and a one-phrase subject without \":\". Settings → Updates shows which copy runs and warns about an older one left on the PC (why a restart brought back an old version); start with Windows always launches the updated copy",
   "required": false
 }
