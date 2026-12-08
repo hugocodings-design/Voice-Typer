@@ -1,8 +1,10 @@
 """What the PC's other sounds do while you dictate (Réglages → Sortie, « Pendant la dictée »).
 
 - "off"   : nothing (default).
-- "mute"  : the speakers are muted for the dictation and unmuted at the end — only if they were not muted before.
-            The start sound plays first (muting waits a quarter second), the end sound after unmuting.
+- "mute"  : every OTHER program's sound (music, browser, Teams…) is muted for the dictation and unmuted at the end —
+            only the ones that were not muted already. Voice Typer's own start/end sounds stay audible (0.20.11: the
+            whole speakers used to be muted, which also silenced the start sound). If the per-program mute fails,
+            the speakers are muted instead, after the start sound.
 - "pause" : if something is playing (music, video…), the media "play/pause" key pauses it, and the same key
             resumes it at the end. Nothing playing → no key sent (it would START the music).
 
@@ -12,6 +14,7 @@ microphone is not affected (only the output device). The mute is undone at exit 
 
 import atexit
 import ctypes
+import os
 import sys
 import threading
 
@@ -52,6 +55,9 @@ class WindowsAudio:
     IID_ENUM = "A95664D2-9614-4F35-A746-DE8DB63617E6"
     IID_VOLUME = "5CDF2C82-841E-4546-9722-0CF74078229A"
     IID_METER = "C02216F6-8C67-4B5B-9D00-D008E73E0064"
+    IID_SESSIONS = "77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"     # IAudioSessionManager2
+    IID_CONTROL2 = "BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"     # IAudioSessionControl2
+    IID_SIMPLE = "87CE5498-68D6-44E5-9215-6DA47EF883D8"       # ISimpleAudioVolume
 
     def _activate(self, iid: str):
         ole32 = ctypes.oledll.ole32
@@ -97,6 +103,63 @@ class WindowsAudio:
         finally:
             _release(meter)
 
+    @staticmethod
+    def _query(ptr, iid: str):
+        out = ctypes.c_void_p()
+        _method(ptr, 0, ctypes.POINTER(_GUID), ctypes.POINTER(ctypes.c_void_p))(ctypes.byref(_guid(iid)),
+                                                                              ctypes.byref(out))
+        return out
+
+    def mute_others(self, own_pid: int) -> list:
+        """Mutes every audio session of the output device that is not this process's and not muted yet.
+        Returns their ISimpleAudioVolume pointers (kept for `unmute`)."""
+        manager = self._activate(self.IID_SESSIONS)
+        enum = ctypes.c_void_p()
+        muted = []
+        try:
+            _method(manager, 5, ctypes.POINTER(ctypes.c_void_p))(ctypes.byref(enum))      # GetSessionEnumerator
+            count = ctypes.c_int()
+            _method(enum, 3, ctypes.POINTER(ctypes.c_int))(ctypes.byref(count))           # GetCount
+            for i in range(count.value):
+                control, control2, simple = ctypes.c_void_p(), None, None
+                try:
+                    _method(enum, 4, ctypes.c_int, ctypes.POINTER(ctypes.c_void_p))(i, ctypes.byref(control))
+                    control2 = self._query(control, self.IID_CONTROL2)
+                    pid = ctypes.c_uint32()
+                    try:
+                        _method(control2, 14, ctypes.POINTER(ctypes.c_uint32))(ctypes.byref(pid))   # GetProcessId
+                    except OSError:
+                        pid.value = 0        # system sounds / multi-process session: muted like the others
+                    if pid.value == own_pid:
+                        continue
+                    simple = self._query(control, self.IID_SIMPLE)
+                    state = ctypes.c_int()
+                    _method(simple, 6, ctypes.POINTER(ctypes.c_int))(ctypes.byref(state))     # GetMute
+                    if state.value:
+                        continue
+                    _method(simple, 5, ctypes.c_int, ctypes.c_void_p)(1, None)                # SetMute(TRUE)
+                    muted.append(simple)
+                    simple = None            # kept: released by unmute()
+                except OSError:
+                    continue
+                finally:
+                    _release(simple)
+                    _release(control2)
+                    _release(control)
+        finally:
+            _release(enum)
+            _release(manager)
+        return muted
+
+    def unmute(self, sessions: list) -> None:
+        for simple in sessions:
+            try:
+                _method(simple, 5, ctypes.c_int, ctypes.c_void_p)(0, None)
+            except OSError:
+                pass             # that program closed meanwhile
+            finally:
+                _release(simple)
+
     def play_pause_key(self) -> None:
         user32 = ctypes.windll.user32
         user32.keybd_event(VK_MEDIA_PLAY_PAUSE, 0, 1, 0)          # KEYEVENTF_EXTENDEDKEY
@@ -112,7 +175,8 @@ class Quiet:
         self.audio = audio if audio is not None else (WindowsAudio() if sys.platform == "win32" else None)
         self.delay = delay
         self.log = log or (lambda msg: None)
-        self._muted = False          # we muted it: we unmute it
+        self._muted = False          # we muted the speakers (fallback): we unmute them
+        self._sessions = []          # the other programs we muted
         self._paused = False         # we paused it: we resume it
         self._ended = threading.Event()
 
@@ -124,7 +188,19 @@ class Quiet:
                 if self.audio.peak() > PLAYING_PEAK:
                     self.audio.play_pause_key()
                     self._paused = True
-            elif self.mode == "mute" and not self.audio.get_mute():
+            elif self.mode == "mute":
+                try:   # the other programs only: Voice Typer's start/end sounds stay audible
+                    self._sessions = self.audio.mute_others(os.getpid())
+                    if self._ended.is_set():          # the dictation ended while we were muting
+                        self.audio.unmute(self._sessions)
+                        self._sessions = []
+                    elif self._sessions:
+                        _ACTIVE.add(self)
+                    return
+                except (OSError, AttributeError) as exc:
+                    self.log(f"Son des autres programmes : {exc} — haut-parleurs coupés à la place")
+                if self.audio.get_mute():
+                    return
                 if self.delay > 0 and self._ended.wait(self.delay):
                     return               # the dictation already ended
                 self.audio.set_mute(True)
@@ -136,6 +212,9 @@ class Quiet:
     def end(self) -> None:
         self._ended.set()
         try:
+            sessions, self._sessions = self._sessions, []
+            if sessions:
+                self.audio.unmute(sessions)
             if self._muted:
                 self.audio.set_mute(False)
             if self._paused:

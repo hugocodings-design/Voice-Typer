@@ -218,7 +218,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
         if mode == "pause":
             quiet.begin()   # now, before the start sound: it would look like music playing
         else:
-            threading.Thread(target=quiet.begin, daemon=True).start()   # mute after the start sound
+            threading.Thread(target=quiet.begin, daemon=True).start()   # other programs muted, our sounds kept
 
     def _quiet_end(self) -> None:
         quiet, self._quiet = self._quiet, None

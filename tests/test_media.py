@@ -1,5 +1,7 @@
 """The PC's other sounds while dictating: mute, or pause the music and play it again (media.py)."""
 
+import os
+
 from voice_typer import media
 
 
@@ -100,3 +102,45 @@ def test_windows_core_audio_calls_do_not_crash():
             call()
         except OSError:
             pass
+    try:
+        audio.unmute(audio.mute_others(os.getpid()))
+    except OSError:
+        pass
+
+
+
+class SessionAudio(FakeAudio):
+    """Per-program mute (0.20.11): Voice Typer's own sounds stay audible."""
+
+    def __init__(self, programs):
+        super().__init__()
+        self.programs = dict(programs)          # pid → muted?
+
+    def mute_others(self, own_pid):
+        done = [pid for pid, muted in self.programs.items() if pid != own_pid and not muted]
+        for pid in done:
+            self.programs[pid] = True
+        return done
+
+    def unmute(self, sessions):
+        for pid in sessions:
+            self.programs[pid] = False
+
+
+def test_other_programs_muted_voice_typer_still_heard():
+    own = os.getpid()
+    audio = SessionAudio({own: False, 111: False, 222: True})   # 222 (already muted by the user)
+    q = media.Quiet("mute", audio=audio, delay=0)
+    q.begin()
+    assert audio.programs == {own: False, 111: True, 222: True}  # our start sound is not muted
+    assert not audio.muted                                       # the speakers stay on
+    q.end()
+    assert audio.programs == {own: False, 111: False, 222: True} # only what we muted comes back
+
+
+def test_dictation_ended_while_muting_puts_the_sound_back():
+    audio = SessionAudio({111: False})
+    q = media.Quiet("mute", audio=audio, delay=0)
+    q._ended.set()                     # end() came first (very short dictation)
+    q.begin()
+    assert audio.programs == {111: False}
