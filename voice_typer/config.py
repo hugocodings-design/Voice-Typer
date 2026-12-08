@@ -51,6 +51,7 @@ class Config:
     voice_commands: bool = True     # "à la ligne", "virgule"… → formatting (see commands.py)
     speed_mode: str = "auto"        # transcription: "auto" (fast on CPU, accurate on GPU) | "fast" | "accurate" (speed.py)
     all_cores: bool = True          # use about one thread per physical core (CTranslate2 defaults to 4)
+    dictation_audio: str = "off"    # the PC's other sounds while dictating: "off" | "mute" | "pause" (media.py)
     numbers_as_digits: bool = True  # "vingt-cinq" → "25", "trois virgule cinq pour cent" → "3,5 %" — numerals.py
     remove_fillers: bool = True     # drop "euh", "hum", "um" and repeated words ("le le") — cleanup.py
     rewrite_hotkey: str = ""        # rewrite the selected text with a preset ("" = off)
@@ -109,6 +110,8 @@ class Config:
             cfg.language = None
         if cfg.speed_mode not in ("auto", "fast", "accurate"):
             cfg.speed_mode = "auto"
+        if cfg.dictation_audio not in ("off", "mute", "pause"):
+            cfg.dictation_audio = "off"
         cfg.ensure_presets()
         return cfg
 

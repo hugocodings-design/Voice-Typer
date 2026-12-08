@@ -1,6 +1,6 @@
 {
-  "version": "0.20.9",
-  "fr": "Signature : toujours un paragraphe à part, et la ligne avec votre numéro de téléphone est retirée si vous l'avez déjà donné dans le courriel",
-  "en": "Signature: always its own paragraph, and the line with your phone number is left out when you already gave it in the email",
+  "version": "0.20.10",
+  "fr": "Nouveau (Réglages → Microphone) : pendant la dictée, couper le son de l'ordinateur ou mettre la musique en pause puis la relancer",
+  "en": "New (Settings → Microphone): while dictating, mute the computer or pause the music and play it again",
   "required": false
 }

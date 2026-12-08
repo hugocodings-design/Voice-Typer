@@ -11,7 +11,7 @@ import threading
 import time
 import traceback
 
-from voice_typer import cleanup, commands, dictionary, home, models, numerals, speed
+from voice_typer import cleanup, commands, dictionary, home, media, models, numerals, speed
 from voice_typer.config import Config
 from voice_typer.engine_home import HomeMixin
 from voice_typer.engine_hotkeys import HotkeysMixin
@@ -73,6 +73,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
         self._record_started = 0.0
         self.busy = False                  # transcribing / rewriting (the floating mic button shows it)
         self._type_lock = threading.Lock()
+        self._quiet = None                 # media.Quiet: the PC's other sounds during the dictation
         self._home_init()
 
     def _emit(self, kind: str, payload: object = None) -> None:
@@ -163,6 +164,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
             return
         self._check_microphone()
         self.undo.suspend()   # our own typing / Ctrl+V doesn't invalidate the last dictation
+        self._quiet_begin()
         if self.config.sounds:
             beep(True)
         self._record_started = time.monotonic()
@@ -206,11 +208,29 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
             except (KeyError, ValueError):
                 pass
 
+    # ---- the PC's other sounds while dictating (Réglages « Pendant la dictée », media.py)
+    def _quiet_begin(self) -> None:
+        self._quiet_end()
+        mode = self.config.dictation_audio
+        if mode == "off":
+            return
+        quiet = self._quiet = media.Quiet(mode, delay=media.MUTE_DELAY_S if self.config.sounds else 0.0)
+        if mode == "pause":
+            quiet.begin()   # now, before the start sound: it would look like music playing
+        else:
+            threading.Thread(target=quiet.begin, daemon=True).start()   # mute after the start sound
+
+    def _quiet_end(self) -> None:
+        quiet, self._quiet = self._quiet, None
+        if quiet is not None:
+            quiet.end()       # a few milliseconds: done before the end sound plays
+
     def cancel_recording(self) -> None:
         self._disarm_escape()
         if not self.recorder.is_recording:
             return
         self.recorder.stop()
+        self._quiet_end()
         self.undo.resume()
         if self.config.sounds:
             beep(False)
@@ -235,6 +255,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
         if not self.recorder.is_recording:
             return
         audio = self.recorder.stop()
+        self._quiet_end()     # music back / sound on as soon as you stop talking
         if self.config.sounds:
             beep(False)
         if audio.size < MIN_SECONDS * self.config.sample_rate:

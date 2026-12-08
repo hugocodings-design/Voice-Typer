@@ -67,6 +67,11 @@ class SettingsPage:
         self.sounds_var = tk.BooleanVar(value=self.config.sounds)
         ttk.Checkbutton(c, text=self.t("set_sounds"), style="Switch.TCheckbutton", variable=self.sounds_var,
                         command=self._on_sounds).pack(anchor="w", pady=(10, 0))
+        ttk.Label(c, text=self.t("set_dictation_audio")).pack(anchor="w", pady=(12, 2))
+        self.dictation_audio_var = tk.StringVar(value=self.config.dictation_audio)
+        for value in ("off", "mute", "pause"):
+            ttk.Radiobutton(c, text=self.t(f"dictation_audio_{value}"), value=value,
+                            variable=self.dictation_audio_var, command=self._on_dictation_audio).pack(anchor="w", pady=1)
 
         # Output
         c = self._card(body, self.t("set_output"), **inner_pad)
@@ -353,6 +358,10 @@ class SettingsPage:
             self.mic_test_btn.configure(text=self.t("mic_test"))
         except (AttributeError, tk.TclError):
             pass
+
+    def _on_dictation_audio(self) -> None:
+        self.config.dictation_audio = self.dictation_audio_var.get()
+        self.config.save()
 
     def _on_sounds(self) -> None:
         self.config.sounds = self.sounds_var.get()
