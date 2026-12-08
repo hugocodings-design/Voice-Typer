@@ -13,10 +13,6 @@ symbols INSIDE an address: next to an "@", or a name followed by « point com / 
 import re
 
 # ---- symbols that are never ordinary words (replaced everywhere) -------------------------------------------
-_AT = {
-    "fr": ("a commercial", "à commercial", "a commerciale", "à commerciale", "a-commercial", "arobase", "arrobase", "arobas", "arrobas", "arobaz", "at commercial"),
-    "en": ("at sign", "at symbol", "commercial at"),
-}
 SYMBOLS = {   # (spoken forms, symbol, attach): attach "both" = no space on either side, "space" = a word of its own
     "fr": [
         (("esperluette", "et commercial", "perluette"), "&", "space"),
@@ -59,7 +55,8 @@ _STOP = {
     "site", "website", "web", "écrire", "write", "ici", "here", "voici", "c", "s",
 }
 # « point final », « point virgule », « point d'interrogation »… are voice commands, not part of an address
-_COMMAND_AFTER_POINT = {"final", "virgule", "d'interrogation", "d'exclamation", "à", "de", "par", "du"}
+_COMMAND_AFTER_POINT = {"final", "virgule", "d", "d'interrogation", "d'exclamation", "à", "a", "de", "par", "du",
+                        "important", "de vue"}
 _EDGE = "«»\"“”()[]{},;:!?…"
 
 
@@ -73,183 +70,146 @@ def _alt(phrases) -> str:
 
 
 def _langs(language):
-    return [language] if language in _AT else ["fr", "en"]
+    return [language] if language in _SEP else ["fr", "en"]
+
+
+# how Whisper writes "@" when it hears it (« A. Commercial », « à robas », « arroba »…)
+_AT_FR = (r"[aà]\.?[ \t-]*commerciale?|at[ \t]+commercial|[aà][ \t-]?r{1,2}obas?e?z?|"
+          r"arr?oba(?:s|se|z)?|arr?obase|@")
+_AT_EN = r"at[ \t]+(?:sign|symbol)|commercial[ \t]+at|@"
+_WWW = (r"\b(?:w[ \t.]{0,2}w[ \t.]{0,2}w|double[ \t-]?v[ \t-]+double[ \t-]?v[ \t-]+double[ \t-]?v|"
+        r"triple[ \t-]?w|trois[ \t]+w|3[ \t]*w)\b")
 
 
 def _replace_symbols(text: str, lang: str) -> str:
-    # "@" : Whisper often adds a comma / period around it (« jean, a commercial, gmail »)
-    text = re.sub(rf"[ \t]*[,.]?[ \t]*\b(?:{_alt(_AT[lang])})\b[ \t]*[,.]?[ \t]*", " @ ", text, flags=re.I)
-    if lang == "en":   # "john at gmail dot com": "at" only before a domain said with "dot"
-        text = re.sub(r"(?<=\w)[ \t]+at[ \t]+(?=[\w-]+[ \t,]+(?:dot|point)[ \t]+\w)", " @ ", text, flags=re.I)
+    at = _AT_FR if lang == "fr" else _AT_EN
+    # Whisper puts commas / periods around what it hears as a separate word: « jean, A. Commercial, gmail »
+    text = re.sub(rf"[ \t]*[,.]?[ \t]*(?<![\w@])(?:{at})(?![\w])[ \t]*(?:[,.](?=[ \t]*\w))?[ \t]*", " @ ", text,
+                  flags=re.I)
+    if lang == "en":   # "john at gmail dot com" / "john at gmail.com": "at" only before a domain
+        text = re.sub(r"(?<=\w)[ \t]+at[ \t]+(?=[\w-]+(?:\.[a-z]|[ \t,]+(?:dot|point)[ \t,]+\w))", " @ ", text,
+                      flags=re.I)
+    text = re.sub(_WWW, "www", text, flags=re.I)
     for phrases, symbol, attach in SYMBOLS[lang]:
-        pat = rf"[ \t]*\b(?:{_alt(phrases)})\b[ \t]*"
-        rep = {"both": symbol, "next": " " + symbol, "space": " " + symbol + " "}[attach]
+        if attach == "both":    # « com, slash, dashboard » / « com. Slash dashboard »: Whisper's punctuation goes
+            pat = rf"[ \t]*[,.]?[ \t]*\b(?:{_alt(phrases)})\b[ \t]*[,.]?[ \t]*"
+        else:
+            pat = rf"[ \t]*\b(?:{_alt(phrases)})\b[ \t]*"
+        rep = {"both": " " + symbol + " ", "next": " " + symbol, "space": " " + symbol + " "}[attach]
         text = re.sub(pat, lambda _m, r=rep: r, text, flags=re.I)
     return text
 
 
 # ---- putting an address back together ----------------------------------------------------------------------
-def _split(text: str):
-    """Tokens: (leading spaces, word, trailing punctuation). Words keep inner dots / hyphens ("gmail.com")."""
-    return [(m.group(1), m.group(2)) for m in re.finditer(r"(\s*)(\S+)", text)]
+_TOKEN = re.compile(r"(\s*)(\w+(?:[.\-_]\w+)*|.)", re.UNICODE)
 
 
-def _core(token: str) -> tuple[str, str, str]:
-    start = 0
-    while start < len(token) and token[start] in _EDGE:
-        start += 1
-    end = len(token)
-    while end > start and token[end - 1] in _EDGE + ".":
-        end -= 1
-    return token[:start], token[start:end], token[end:]
+def _tokens(text: str) -> list[tuple[str, str]]:
+    """(spaces before, token): words keep inner dots / hyphens ("gmail.com", "marie-eve"); every other character
+    is its own token. "".join(space + token) gives the text back unchanged."""
+    out = [(m.group(1), m.group(2)) for m in _TOKEN.finditer(text)]
+    tail = text[len("".join(a + b for a, b in out)):]
+    if tail:
+        out.append((tail, ""))
+    return out
 
 
-_NAME = re.compile(r"[\w][\w.\-]*", re.UNICODE)
+def _is_word(tok: str) -> bool:
+    return bool(tok) and (tok[0].isalnum() or tok[0] == "_")
 
 
-def _is_name(word: str) -> bool:
-    return bool(word) and bool(_NAME.fullmatch(word))
+def _skip_commas(toks, j) -> int:
+    while j < len(toks) and toks[j][1] == ",":
+        j += 1
+    return j
 
 
-def _sep_at(tokens, i, seps) -> tuple[str, int] | None:
-    """Separator spoken at tokens[i] (one or several words) → (symbol, number of tokens)."""
+def _sep(toks, j, seps) -> tuple[str, int] | None:
+    """Separator at toks[j] → (symbol, index after it). Spoken (« point », « tiret bas »), or typed by Whisper."""
+    tok = toks[j][1] if j < len(toks) else ""
+    if tok in ("@", "/", ".", "-", "_"):
+        return tok, j + 1
     for phrase, sym in sorted(seps.items(), key=lambda kv: -len(kv[0])):
-        words = re.split(r"[\s\-]+", phrase)
-        got = [_core(t[1])[1].lower().replace("’", "'") for t in tokens[i:i + len(words)]]
-        if len(got) == len(words) and got == words:
-            return sym, len(words)
+        words = [w for w in re.split(r"[\s\-']+", phrase) if w]
+        k, ok = j, True
+        for w in words:
+            while k < len(toks) and toks[k][1] in ("'", "’", "-"):
+                k += 1
+            if k >= len(toks) or toks[k][1].lower() != w:
+                ok = False
+                break
+            k += 1
+        if ok:
+            return sym, k
     return None
+
+
+def _domain_ok(text: str) -> bool:
+    host = text.split("/")[0].split("@")[-1]
+    labels = [x for x in host.split(".") if x]
+    return len(labels) >= 2 and (labels[-1].lower() in TLDS or labels[0].lower() == "www")
+
+
+def _chain(toks, i, seps):
+    """An address starting at toks[i] → (text, index after it), or None."""
+    parts = [toks[i][1]]
+    has_at = "@" in parts[0]
+    www = parts[0].lower().startswith("www")
+    j = i + 1
+    n_tokens = 1
+    while True:
+        k = _skip_commas(toks, j)
+        sep = _sep(toks, k, seps)
+        if sep is None:
+            break
+        sym, k2 = sep
+        k2 = _skip_commas(toks, k2)
+        if k2 >= len(toks) or not _is_word(toks[k2][1]):
+            break
+        name = toks[k2][1]
+        joined = "".join(parts)
+        if sym == "@" and has_at:
+            break
+        if sym == "/" and not _domain_ok(joined):
+            break
+        if sym in ".-_" and name.lower().replace("’", "'") in _COMMAND_AFTER_POINT:
+            break      # « point final », « point virgule », « point à la ligne »…
+        if sym == "." and toks[k][1] == "." and not (name in TLDS or www or
+                                                   (has_at and "." not in joined.split("@")[-1])):
+            break      # a sentence end (« fini. Merci »), not « gmail. com »
+        if toks[k][1] in ("-", "_") and toks[k][0]:
+            break      # a dash between words, typed with spaces: not inside an address
+        parts += [sym, name]
+        has_at = has_at or sym == "@"
+        j = k2 + 1
+        n_tokens += 1
+    text = "".join(parts)
+    if n_tokens < 2 or not _domain_ok(text) or (has_at and "." not in text.split("@")[-1].split("/")[0]):
+        return None
+    host, slash, path = text.partition("/")
+    return host.lower() + slash + path, j
 
 
 def _assemble(text: str, lang: str) -> str:
     seps = _SEP[lang]
-    tokens = _split(text)
+    toks = _tokens(text)
     out: list[tuple[str, str]] = []
     i = 0
-    while i < len(tokens):
-        space, tok = tokens[i]
-        pre, word, post = _core(tok)
-        at = word == "@" or ("@" in word and not word.startswith("@"))
-        starts_domain = (_is_name(word) and word.lower() not in _STOP and not pre
-                         and _domain_follows(tokens, i, seps))
-        if not (at or starts_domain):
-            out.append((space, tok))
-            i += 1
-            continue
-        start, space0, post0 = i, space, post
-        before = list(out)
-        if word == "@":       # left part: words joined by spoken separators, taken back from what was written
-            left, out = _take_left(out, seps)
-            if left:
-                space = out.pop()[0]
-            body, i, post, pre = left + "@", i + 1, "", ""
-        else:
-            body, i = word, i + 1
-            if not at and post and post != ".":
-                out.append((space, tok))
+    while i < len(toks):
+        space, tok = toks[i]
+        if _is_word(tok) and (tok.lower() not in _STOP or tok.lower() == "www"):
+            found = _chain(toks, i, seps)
+            if found:
+                out.append((space, found[0]))
+                i = found[1]
                 continue
-        # right part: name (sep name)* — "gmail point com", or Whisper's own "gmail. com"
-        expect_name = body.endswith("@")
-        while i < len(tokens):
-            _, t = tokens[i]
-            p, w, q = _core(t)
-            if expect_name:
-                if p or not _is_name(w):
-                    break
-                body += w
-                post = q
-                i += 1
-                expect_name = False
-                if q and q != "." and q.strip("."):
-                    break
-                if q == "." and i < len(tokens) and _core(tokens[i][1])[1].lower() in TLDS:
-                    body += "."
-                    post = ""
-                    expect_name = True
-                continue
-            if post and post != ".":
-                break
-            sep = _sep_at(tokens, i, seps)
-            if sep is None or i + sep[1] >= len(tokens):
-                break
-            nxt = _core(tokens[i + sep[1]][1])
-            if nxt[0] or not _is_name(nxt[1]) or nxt[1].lower().replace("’", "'") in _COMMAND_AFTER_POINT:
-                break
-            body += sep[0]
-            post = ""
-            i += sep[1]
-            expect_name = True
-        if expect_name:           # dangling separator: give the words back
-            body = body.rstrip(".-_")
-        if word == "@" and ("." not in body.partition("@")[2] or body.startswith("@")):
-            # no domain after it: not an address but a mention (« arobase Marie » → "@Marie"), or "@" alone
-            out = before
-            nxt = tokens[start + 1] if start + 1 < len(tokens) else None
-            p2, w2, q2 = _core(nxt[1]) if nxt else ("", "", "")
-            if nxt and _is_name(w2) and not p2:
-                out.append((space0, "@" + w2 + q2))
-                i = start + 2
-            else:
-                out.append((space0, "@" + post0))
-                i = start + 1
-            continue
-        address = body.lower() if "@" in body or "." in body else body
-        out.append((space, pre + address + post))
-    text = "".join(s + t for s, t in out)
-    return re.sub(r"(\S)[ \t]+@[ \t]+(\S)", r"\1@\2", text)
-
-
-def _domain_follows(tokens, i, seps) -> bool:
-    """tokens[i] starts "name (point name)* point <tld>" (a web address said out loud)."""
-    j = i + 1
-    while j < len(tokens):
-        sep = _sep_at(tokens, j, seps)
-        if sep is None or sep[0] != "." or j + sep[1] >= len(tokens):
-            return False
-        nxt = _core(tokens[j + sep[1]][1])
-        if nxt[0] or not _is_name(nxt[1]) or nxt[1].lower().replace("’", "'") in _COMMAND_AFTER_POINT:
-            return False
-        if nxt[1].lower() in TLDS:
-            return True
-        j += sep[1] + 1
-    return False
-
-
-def _take_left(out, seps) -> tuple[str, list]:
-    """Rebuild the part before "@" from the tokens already written: "jean point tremblay" → "jean.tremblay"."""
-    parts: list[str] = []
-    k = len(out)
-    while k > 0:
-        _, tok = out[k - 1]
-        pre, word, post = _core(tok)
-        if not _is_name(word) or (post and post not in (".", ",")) or (parts and post == ","):
-            break
-        if parts and word.lower() in _STOP:
-            break
-        parts.insert(0, word)
-        k -= 1
-        if pre:
-            break
-        # a spoken separator before it?
-        found = None
-        for phrase, sym in sorted(seps.items(), key=lambda kv: -len(kv[0])):
-            n = len(re.split(r"[\s\-]+", phrase))
-            if k - n - 1 < 0:
-                continue
-            got = [_core(t)[1].lower().replace("’", "'") for _, t in out[k - n:k]]
-            if got == re.split(r"[\s\-]+", phrase):
-                before = _core(out[k - n - 1][1])
-                if _is_name(before[1]) and before[1].lower() not in _STOP and not before[2].strip("."):
-                    found = (sym, n)
-                break
-        if found is None:
-            break
-        parts.insert(0, found[0])
-        k -= found[1]
-    if not parts:
-        return "", out
-    space = out[k][0] if k < len(out) else ""
-    return "".join(parts), out[:k] + [(space, "")]
+        out.append((space, tok))
+        i += 1
+    text = "".join(a + b for a, b in out)
+    text = re.sub(r"(?<![\w@])@[ \t]+(?=[A-ZÀ-Ý])", "@", text)     # a mention: « arobase Marie » → "@Marie"
+    text = re.sub(r"(?<=\w)[ \t]*([/\\])[ \t]*(?=\w)", r"\1", text)   # « 2024 barre oblique 15 » → "2024/15"
+    text = re.sub(r"(?<=\w)[ \t]+_[ \t]+(?=\w)", "_", text)
+    return text
 
 
 def apply(text: str, language: str | None) -> str:
@@ -260,6 +220,7 @@ def apply(text: str, language: str | None) -> str:
         text = _replace_symbols(text, lang)
         text = _assemble(text, lang)
     text = re.sub(r"[ \t]{2,}", " ", text)
+    text = re.sub(r"[ \t]+([,.])(?=\s|$)", r"\1", text)
     return text.strip(" \t")
 
 

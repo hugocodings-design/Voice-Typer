@@ -1,6 +1,6 @@
 {
-  "version": "0.20.12",
-  "fr": "Symboles dictés : « a commercial » ou « arobase » écrit @, et une adresse dictée (« jean point tremblay a commercial gmail point com ») devient jean.tremblay@gmail.com. Aussi « exemple point com », « esperluette », « barre oblique », « dièse » (liste dans Aide & commandes)",
-  "en": "Spoken symbols: “at sign” types @, and a dictated address (“john dot smith at gmail dot com”) becomes john.smith@gmail.com. Also “example dot com”, “ampersand”, “slash”, “hashtag” (list in Help & commands)",
+  "version": "0.20.13",
+  "fr": "Adresses courriel et web mieux reconnues : « arobas », « A commercial » et leurs variantes donnent @, et les virgules ou espaces que la transcription ajoute autour de « point », « slash » ou « barre oblique » sont retirés (www.clover.com/dashboard)",
+  "en": "Better e-mail and web addresses: “at sign” and its variants give @, and the commas or spaces the transcription adds around “dot” or “slash” are removed (www.clover.com/dashboard)",
   "required": false
 }

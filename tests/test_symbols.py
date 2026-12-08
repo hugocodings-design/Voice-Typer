@@ -44,3 +44,44 @@ def test_voice_commands_after_symbols_keep_the_address():
 
 def test_help_rows():
     assert symbols.reference("fr")[0][1] == "@" and symbols.reference("en")
+
+
+# 0.20.13: how Whisper really writes them (commas, periods, capitals, « www. clover. com », « A. Commercial »…)
+@pytest.mark.parametrize("said", [
+    "Allez sur www.clover.com, slash, dashboard.",
+    "Allez sur www.clover.com barre oblique dashboard.",
+    "Allez sur WWW.Clover.com. Slash dashboard.",
+    "Allez sur www, point, clover, point, com, barre oblique, dashboard.",
+])
+def test_web_address_with_path(said):
+    assert symbols.apply(said, "fr") == "Allez sur www.clover.com/dashboard."
+
+
+@pytest.mark.parametrize("said", [
+    "Allez sur w w w point clover point com barre oblique dashboard",
+    "Allez sur www. clover. com slash dashboard",
+    "Allez sur double v double v double v point clover point com slash dashboard",
+])
+def test_www_spoken(said):
+    assert symbols.apply(said, "fr") == "Allez sur www.clover.com/dashboard"
+
+
+@pytest.mark.parametrize("said", [
+    "Écris à jean.tremblay @gmail.com",
+    "Écris à jean point tremblay @gmail.com",
+    "Écris à Jean, point, Tremblay, arobas, gmail, point, com",
+    "Écris à jean point tremblay à robas gmail point com",
+    "Écris à jean point tremblay arroba gmail point com",
+    "Écris à jean point tremblay, A commercial. Gmail point com",
+    "Écris à jean point tremblay A. Commercial, gmail point com",
+])
+def test_at_as_whisper_writes_it(said):
+    assert symbols.apply(said, "fr") == "Écris à jean.tremblay@gmail.com"
+
+
+@pytest.mark.parametrize("text", [
+    "J'ai fini. Ca va bien.", "Le rapport 2024-2025 est prêt.", "Elle a parlé à Robert, puis à Marie.",
+    "Le prix est de 5.50 $ par mois.", "M. Tremblay arrive à 9 h.", "Version 0.20.12 publiée.",
+])
+def test_more_ordinary_speech(text):
+    assert symbols.apply(text, None) == text
