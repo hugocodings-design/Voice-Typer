@@ -53,6 +53,8 @@ SYSTEM_FR = (
     "Termine par la formule de politesse, sans ajouter toi-même de nom ni de signature : le logiciel ajoute la "
     "signature ensuite. Mais si la dictée se termine par une signature dictée (un nom, une équipe), garde-la "
     "telle quelle à la toute fin. N'écris pas d'objet. "
+    "Les symboles dictés s'écrivent en symboles (« a commercial » ou « arobase » → @, « point com » dans une "
+    "adresse → .com) ; recopie les adresses courriel, sites web et numéros exactement, sans les changer. "
     "Renvoie uniquement le texte final."
 )
 
@@ -65,7 +67,8 @@ SYSTEM_EN = (
     "first person, to the recipient. Never use a name that is not in the dictation. "
     "End with the closing, without adding a name or signature yourself: the software adds the signature "
     "afterwards. But if the dictation ends with a dictated signature (a name, a team), keep it at the very end. "
-    "Do not write a subject line. Return only the final text."
+    "Do not write a subject line. Spoken symbols are written as symbols (\"at sign\" → @, \"dot com\" in an "
+    "address → .com); copy e-mail addresses, websites and numbers exactly, unchanged. Return only the final text."
 )
 # the user's instructions are often written in French: they still apply to an English e-mail
 EN_RULES_NOTE = ("The instructions below may be written in French: follow them, but write the whole message in "

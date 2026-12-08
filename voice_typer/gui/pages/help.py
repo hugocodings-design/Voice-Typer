@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from voice_typer import commands
+from voice_typer import commands, symbols
 from voice_typer.gui.common import ScrollFrame
 
 
@@ -20,7 +20,7 @@ class HelpPage:
         self.voice_cmd_var = tk.BooleanVar(value=self.config.voice_commands)
         ttk.Checkbutton(c, text=self.t("help_voice_enable"), style="Switch.TCheckbutton",
                         variable=self.voice_cmd_var, command=self._on_voice_commands).pack(anchor="w", pady=(0, 10))
-        rows = commands.reference(self.config.ui_language)
+        rows = commands.reference(self.config.ui_language) + symbols.reference(self.config.ui_language)
         tree = ttk.Treeview(c, columns=("say", "get"), show="headings", height=len(rows), selectmode="none")
         tree.heading("say", text=self.t("help_col_say"), anchor="w")
         tree.heading("get", text=self.t("help_col_get"), anchor="w")

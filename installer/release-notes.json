@@ -1,6 +1,6 @@
 {
-  "version": "0.20.11",
-  "fr": "Pendant la dictée, « Couper le son » coupe seulement les autres programmes (musique, navigateur, Teams…) : le son de début et de fin de dictée reste audible",
-  "en": "While dictating, « Mute » now mutes only the other programs (music, browser, Teams…): the start and end sounds stay audible",
+  "version": "0.20.12",
+  "fr": "Symboles dictés : « a commercial » ou « arobase » écrit @, et une adresse dictée (« jean point tremblay a commercial gmail point com ») devient jean.tremblay@gmail.com. Aussi « exemple point com », « esperluette », « barre oblique », « dièse » (liste dans Aide & commandes)",
+  "en": "Spoken symbols: “at sign” types @, and a dictated address (“john dot smith at gmail dot com”) becomes john.smith@gmail.com. Also “example dot com”, “ampersand”, “slash”, “hashtag” (list in Help & commands)",
   "required": false
 }

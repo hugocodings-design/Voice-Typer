@@ -11,7 +11,7 @@ import threading
 import time
 import traceback
 
-from voice_typer import cleanup, commands, dictionary, home, media, models, numerals, speed
+from voice_typer import cleanup, commands, dictionary, home, media, models, numerals, speed, symbols
 from voice_typer.config import Config
 from voice_typer.engine_home import HomeMixin
 from voice_typer.engine_hotkeys import HotkeysMixin
@@ -322,6 +322,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
                 self._voice_undo()
                 return
             if self.config.voice_commands:
+                text = symbols.apply(text, language)     # « a commercial » → @, spoken e-mail addresses
                 text = commands.apply(text, language)
             raw = text
             preset = self.preset(preset_id)

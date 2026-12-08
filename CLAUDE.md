@@ -111,6 +111,7 @@ Separate project and repo from Speechify (`../SPEECHIFY HUGO`).
 - Code signing: `build.ps1` also supports Microsoft Trusted Signing (`%USERPROFILE%\.voice-typer\trusted-signing.json`
   metadata + `Azure.CodeSigning.Dlib.dll`), besides PFX / thumbprint
 - `config.suggest_app_presets` — "Ajouter les suggestions" on the AI writing page (never overrides user rules)
+- `symbols.py` (0.20.12) — spoken symbols, with `config.voice_commands`, right BEFORE `commands.apply`: « a commercial » / « arobase » → @ (EN "at sign", or "at" before "x dot y"), « esperluette » &, « barre oblique » /, « dièse » #…; « point » / « tiret » / « souligné » (dot/dash/underscore) are symbols only INSIDE an address: chain around an "@" (`_take_left` stops at `_STOP` words) or a name followed by « point <TLD> » (`TLDS`); addresses lowercased; no domain after "@" → mention "@Marie"; « point final / virgule… » never joined (`_COMMAND_AFTER_POINT`). Rows added to the Aide page; SYSTEM_FR/EN also tell the writer to keep symbols/addresses exact
 - `commands.py` — voice commands applied after dictionary replacements (`config.voice_commands`); `reference()` feeds the Help page
 - Esc cancels a recording (`keyboard.on_press_key("esc", suppress=True)` armed only while recording)
 - `rewrite_hotkey` copies the selection (sentinel + Ctrl+C), rewrites it with `rewrite_preset`, pastes; `app_presets` map an exe (`winapp.foreground_exe()`) to a preset for the main hotkey
