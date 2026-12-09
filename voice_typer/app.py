@@ -11,7 +11,7 @@ import threading
 import time
 import traceback
 
-from voice_typer import cleanup, commands, dictionary, home, media, models, numerals, speed, symbols
+from voice_typer import cleanup, commands, dictionary, home, media, models, numerals, punctuation, speed, symbols
 from voice_typer.config import Config
 from voice_typer.engine_home import HomeMixin
 from voice_typer.engine_hotkeys import HotkeysMixin
@@ -310,7 +310,11 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
             vocabulary, replacements = dictionary.for_app(self.config.vocabulary, self.config.replacements,
                                                           self.config.app_dictionaries, self._target_exe)
             hotwords = dictionary.hotwords(vocabulary)
-            text = self._transcribe_audio(transcriber, audio, language, hotwords, timings)
+            # silence after the last word: Whisper closes the sentence instead of leaving it open
+            import numpy as np
+
+            padded = np.concatenate([audio, np.zeros(int(punctuation.PAD_S * self.config.sample_rate), audio.dtype)])
+            text = self._transcribe_audio(transcriber, padded, language, hotwords, timings)
             timings["transcribe"] = time.perf_counter() - started
             text = cleanup.strip_hallucinations(text)
             if self.config.remove_fillers:
@@ -324,6 +328,8 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
             if self.config.voice_commands:
                 text = symbols.apply(text, language)     # « a commercial » → @, spoken e-mail addresses
                 text = commands.apply(text, language)
+            if self.config.end_punctuation:
+                text = punctuation.finish(text, language)     # « . » / « ? » Whisper forgot at the end
             raw = text
             preset = self.preset(preset_id)
             if preset and text.strip():

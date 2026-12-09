@@ -1,6 +1,6 @@
 {
-  "version": "0.20.13",
-  "fr": "Adresses courriel et web mieux reconnues : « arobas », « A commercial » et leurs variantes donnent @, et les virgules ou espaces que la transcription ajoute autour de « point », « slash » ou « barre oblique » sont retirés (www.clover.com/dashboard)",
-  "en": "Better e-mail and web addresses: “at sign” and its variants give @, and the commas or spaces the transcription adds around “dot” or “slash” are removed (www.clover.com/dashboard)",
+  "version": "0.20.14",
+  "fr": "Fin de phrase : le point (ou « ? » pour une question) n'est plus oublié. Tous les raccourcis clavier sont maintenant au même endroit (Écriture IA & raccourcis). Nouveau préréglage « MAJUSCULES » : la dictée écrite tout en majuscules, instantanément",
+  "en": "Sentence ends: the period (or \"?\" for a question) is no longer forgotten. All keyboard shortcuts are now in one place (AI writing & shortcuts). New \"CAPITALS\" preset: the dictation written in capitals, instantly",
   "required": false
 }

@@ -44,54 +44,21 @@ class HomePage:
         lang = self._card(row, self.t("home_lang_title"), self.t("home_lang_sub"), col=0, wrap=330)
         self.lang_buttons = ttk.Frame(lang)
         self.lang_buttons.pack(anchor="w", fill="x")
-        ttk.Label(lang, text=self.t("lang_hotkey_title"), wraplength=330, justify="left").pack(
-            anchor="w", pady=(14, 4))
-        lrow = ttk.Frame(lang)
-        lrow.pack(fill="x")
-        self._keycaps(lrow, self.config.language_hotkey).pack(side="left")
-        if self.config.language_hotkey:
-            ttk.Button(lrow, text=self.t("wr_remove_key"),
-                       command=lambda: self._set_lang_hotkey("")).pack(side="right", padx=(6, 0))
-        ttk.Button(lrow, text=self.t("change"), command=lambda: self._record_hotkey("lang")).pack(side="right")
-        ttk.Label(lang, text=self.t("lang_hotkey_sub"), style="Muted.TLabel", wraplength=330,
-                  justify="left").pack(anchor="w", pady=(6, 0))
 
+        # every shortcut is changed in one place: Écriture IA & raccourcis (0.20.14)
         sc = self._card(row, self.t("shortcut_title"), col=1)
         caps_row = ttk.Frame(sc)
         caps_row.pack(fill="x")
         self._keycaps(caps_row, self.config.hotkey).pack(side="left")
-        ttk.Button(caps_row, text=self.t("change"), command=lambda: self._record_hotkey("main")).pack(
-            side="right")
-        self.mode_var = tk.StringVar(value=self.config.mode)
-        for value, key in (("hold", "mode_hold"), ("toggle", "mode_toggle"), ("auto", "mode_auto")):
-            ttk.Radiobutton(sc, text=self.t(key), value=value, variable=self.mode_var,
-                            command=self._on_mode).pack(anchor="w", pady=(8 if value == "hold" else 2, 0))
-        ttk.Label(sc, text=self.t("mode_auto_hint"), style="Muted.TLabel", wraplength=310,
-                  justify="left").pack(anchor="w", padx=(22, 0))
-        ttk.Label(sc, text=self.t("paste_last_title"), wraplength=330, justify="left").pack(anchor="w", pady=(12, 4))
-        prow = ttk.Frame(sc)
-        prow.pack(fill="x")
-        self._keycaps(prow, self.config.paste_last_hotkey).pack(side="left")
-        if self.config.paste_last_hotkey:
-            ttk.Button(prow, text=self.t("wr_remove_key"),
-                       command=lambda: self._set_paste_hotkey("")).pack(side="right", padx=(6, 0))
-        ttk.Button(prow, text=self.t("change"), command=lambda: self._record_hotkey("paste")).pack(side="right")
-        ttk.Label(sc, text=self.t("undo_title"), wraplength=330, justify="left").pack(anchor="w", pady=(12, 4))
-        urow = ttk.Frame(sc)
-        urow.pack(fill="x")
-        self._keycaps(urow, self.config.undo_hotkey).pack(side="left")
-        if self.config.undo_hotkey:
-            ttk.Button(urow, text=self.t("wr_remove_key"),
-                       command=lambda: self._set_undo_hotkey("")).pack(side="right", padx=(6, 0))
-        ttk.Button(urow, text=self.t("change"), command=lambda: self._record_hotkey("undo")).pack(side="right")
-        ttk.Label(sc, text=self.t("undo_sub"), style="Muted.TLabel", wraplength=330,
-                  justify="left").pack(anchor="w", pady=(4, 0))
+        ttk.Label(sc, text=self.t({"hold": "mode_hold", "toggle": "mode_toggle", "auto": "mode_auto"}
+                                  .get(self.config.mode, "mode_hold")), style="Muted.TLabel", wraplength=330,
+                  justify="left").pack(anchor="w", pady=(8, 0))
         self.home_presets_var = tk.StringVar()
-        presets_lbl = ttk.Label(sc, textvariable=self.home_presets_var, style="Muted.TLabel", wraplength=330,
-                                justify="left", cursor="hand2")
-        presets_lbl.pack(anchor="w", pady=(8, 0))
-        presets_lbl.bind("<Button-1>", lambda _e: self._show_page("writing"))
+        ttk.Label(sc, textvariable=self.home_presets_var, style="Muted.TLabel", wraplength=330,
+                  justify="left").pack(anchor="w", pady=(6, 0))
         self._render_home_presets()
+        ttk.Button(sc, text=self.t("sc_open"), command=lambda: self._show_page("writing")).pack(anchor="w",
+                                                                                               pady=(10, 0))
 
         hist = self._card(body, self.t("history_title"), padx=(0, 14))
         wrap = ttk.Frame(hist)

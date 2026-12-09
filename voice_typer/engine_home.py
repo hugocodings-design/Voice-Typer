@@ -107,8 +107,10 @@ class HomeMixin:
         if client is None or self.home_info.get("state") == "down":
             return
         models = {"whisper": self.config.model}
-        if preset_id is not None:
-            models["writer"] = self.config.writing_model
+        preset = self.preset(preset_id) if preset_id is not None and hasattr(self, "preset") else None
+        if preset_id is not None and not (preset and preset.get("uppercase") and
+                                          not (preset.get("instructions") or "").strip()):
+            models["writer"] = self.config.writing_model     # « MAJUSCULES » alone needs no AI
 
         def run():
             try:

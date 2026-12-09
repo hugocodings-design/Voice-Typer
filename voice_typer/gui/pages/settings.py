@@ -88,6 +88,9 @@ class SettingsPage:
         self.fillers_var = tk.BooleanVar(value=self.config.remove_fillers)
         ttk.Checkbutton(c, text=self.t("set_remove_fillers"), style="Switch.TCheckbutton",
                         variable=self.fillers_var, command=self._on_fillers).pack(anchor="w", pady=(8, 0))
+        self.endpunct_var = tk.BooleanVar(value=self.config.end_punctuation)
+        ttk.Checkbutton(c, text=self.t("set_end_punctuation"), style="Switch.TCheckbutton",
+                        variable=self.endpunct_var, command=self._on_end_punctuation).pack(anchor="w", pady=(8, 0))
         self.numbers_var = tk.BooleanVar(value=self.config.numbers_as_digits)
         ttk.Checkbutton(c, text=self.t("set_numbers_digits"), style="Switch.TCheckbutton",
                         variable=self.numbers_var, command=self._on_numbers).pack(anchor="w", pady=(8, 0))
@@ -454,6 +457,10 @@ class SettingsPage:
             self.call_soon(show)
 
         threading.Thread(target=work, daemon=True).start()
+
+    def _on_end_punctuation(self) -> None:
+        self.config.end_punctuation = self.endpunct_var.get()
+        self.config.save()
 
     def _on_numbers(self) -> None:
         self.config.numbers_as_digits = self.numbers_var.get()

@@ -112,6 +112,16 @@ Separate project and repo from Speechify (`../SPEECHIFY HUGO`).
   metadata + `Azure.CodeSigning.Dlib.dll`), besides PFX / thumbprint
 - `config.suggest_app_presets` — "Ajouter les suggestions" on the AI writing page (never overrides user rules)
 - `symbols.py` (0.20.12, 0.20.13 token-based & tolerant of Whisper's commas/periods/capitals: `_AT_FR` regex « A. Commercial », « à robas », « arroba »…, `_WWW` « w w w » / « double v… », `_chain` joins name (sep name)* with spoken or typed separators, "/" only after a domain, "." typed by Whisper only before a lowercase TLD / after www / inside the @ domain; mention "@Name" only before a capital) — spoken symbols, with `config.voice_commands`, right BEFORE `commands.apply`: « a commercial » / « arobase » → @ (EN "at sign", or "at" before "x dot y"), « esperluette » &, « barre oblique » /, « dièse » #…; « point » / « tiret » / « souligné » (dot/dash/underscore) are symbols only INSIDE an address: chain around an "@" (starts at the first non-`_STOP` word) or a name followed by « point <TLD> » (`TLDS`); addresses lowercased; no domain after "@" → mention "@Marie"; « point final / virgule… » never joined (`_COMMAND_AFTER_POINT`). Rows added to the Aide page; SYSTEM_FR/EN also tell the writer to keep symbols/addresses exact
+- `punctuation.py` (0.20.14) — missing sentence ends: `PAD_S` 0.5 s of silence appended to the audio before Whisper
+  (local and home; VAD keeps 400 ms of it), `join_segments` (transcriber) puts a period between VAD pieces when the next
+  starts with a capital and the previous doesn't end on a function word (`_OPEN_ENDINGS`), `finish` (after
+  `commands.apply`, `config.end_punctuation`, Réglages) adds "." or "?" (FR " ?", only unambiguous questions: est-ce,
+  pourquoi, inversion « peux-tu »…; EN aux + pronoun / wh-) when ≥ 3 words and not ending on an address. `uppercase()`
+  keeps e-mail/web addresses. Preset flag `uppercase` (« MAJUSCULES », id `upper`, in defaults; settings v4 appends it
+  to existing lists): no AI when the preset has no instructions (`WriterMixin.rewrite`, `wake_home` skips the writer)
+- Shortcuts (0.20.14): ALL in one card « Raccourcis clavier » at the top of the page Écriture IA & raccourcis
+  (`WritingPage._shortcuts_card`: dictation + mode, language, paste last, undo, rewrite selection, one row per preset);
+  Home only shows the dictation key + mode + a button to that page
 - `commands.py` — voice commands applied after dictionary replacements (`config.voice_commands`); `reference()` feeds the Help page
 - Esc cancels a recording (`keyboard.on_press_key("esc", suppress=True)` armed only while recording)
 - `rewrite_hotkey` copies the selection (sentinel + Ctrl+C), rewrites it with `rewrite_preset`, pastes; `app_presets` map an exe (`winapp.foreground_exe()`) to a preset for the main hotkey

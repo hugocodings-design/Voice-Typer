@@ -21,12 +21,58 @@ class WritingPage:
         box.insert("1.0", text)
         return box
 
+    def _shortcuts_card(self, body, pad: dict) -> None:
+        """Every keyboard shortcut in one place (0.20.14): dictation + its mode, language, paste last, undo,
+        rewrite the selection, and one per preset."""
+        c = self._card(body, self.t("sc_all_title"), self.t("sc_all_sub"), **pad)
+        grid = ttk.Frame(c)
+        grid.pack(fill="x")
+        grid.columnconfigure(0, weight=0, minsize=290)
+
+        def row(r: int, label: str, combo: str, target: str, remove=None) -> None:
+            ttk.Label(grid, text=label, wraplength=280, justify="left").grid(row=r, column=0, sticky="w", pady=5)
+            self._keycaps(grid, combo).grid(row=r, column=1, sticky="w", padx=(8, 12), pady=5)
+            ttk.Button(grid, text=self.t("change"), command=lambda: self._record_hotkey(target)).grid(
+                row=r, column=2, sticky="w", pady=5)
+            if remove is not None and combo:
+                ttk.Button(grid, text=self.t("wr_remove_key"), command=remove).grid(row=r, column=3, sticky="w",
+                                                                                     padx=(6, 0), pady=5)
+
+        r = 0
+        row(r, self.t("shortcut_title"), self.config.hotkey, "main")
+        r += 1
+        self.mode_var = tk.StringVar(value=self.config.mode)
+        modes = ttk.Frame(grid)
+        modes.grid(row=r, column=0, columnspan=4, sticky="w", padx=(18, 0), pady=(0, 6))
+        for value, key in (("hold", "mode_hold"), ("toggle", "mode_toggle"), ("auto", "mode_auto")):
+            ttk.Radiobutton(modes, text=self.t(key), value=value, variable=self.mode_var,
+                            command=self._on_mode).pack(anchor="w", pady=1)
+        ttk.Label(modes, text=self.t("mode_auto_hint"), style="Muted.TLabel", wraplength=640,
+                  justify="left").pack(anchor="w", padx=(22, 0))
+        r += 1
+        row(r, self.t("lang_hotkey_title"), self.config.language_hotkey, "lang", lambda: self._set_lang_hotkey(""))
+        r += 1
+        row(r, self.t("paste_last_title"), self.config.paste_last_hotkey, "paste", lambda: self._set_paste_hotkey(""))
+        r += 1
+        row(r, self.t("undo_title"), self.config.undo_hotkey, "undo", lambda: self._set_undo_hotkey(""))
+        r += 1
+        row(r, self.t("rw_title"), self.config.rewrite_hotkey, "rewrite",
+            lambda: (self.engine.set_rewrite_hotkey(""), self._build()))
+        for p in self.config.presets or []:
+            r += 1
+            row(r, self.t("sc_preset", name=p["name"]), p.get("hotkey", ""), f"preset:{p['id']}",
+                lambda pid=p["id"]: self._set_preset_hotkey(pid, ""))
+        ttk.Label(c, text=self.t("sc_all_note"), style="Muted.TLabel", wraplength=760,
+                  justify="left").pack(anchor="w", pady=(10, 0))
+
     def _page_writing(self, page: ttk.Frame) -> None:
         self._page_header(page, "writing")
         scroll = ScrollFrame(page, self.pal["bg"])
         scroll.pack(fill="both", expand=True)
         body = scroll.inner
         pad = {"padx": (0, 14)}
+
+        self._shortcuts_card(body, pad)
 
         # --- model
         c = self._card(body, self.t("wr_model_title"), self.t("wr_model_sub"), **pad)
@@ -99,7 +145,10 @@ class WritingPage:
         ttk.Checkbutton(ed, text=self.t("wr_add_signature"), style="Switch.TCheckbutton",
                         variable=self.preset_sig_var).pack(anchor="w", pady=(2, 0))
         ttk.Checkbutton(ed, text=self.t("wr_subject"), style="Switch.TCheckbutton",
-                        variable=self.preset_subj_var).pack(anchor="w", pady=(6, 8))
+                        variable=self.preset_subj_var).pack(anchor="w", pady=(6, 0))
+        self.preset_upper_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(ed, text=self.t("wr_uppercase"), style="Switch.TCheckbutton",
+                        variable=self.preset_upper_var).pack(anchor="w", pady=(6, 8))
         bar = ttk.Frame(ed)
         bar.pack(fill="x")
         ttk.Button(bar, text=self.t("wr_save"), style="Accent.TButton", command=self._preset_save).pack(side="left")
@@ -116,11 +165,6 @@ class WritingPage:
         row = ttk.Frame(c)
         row.pack(fill="x")
         self._keycaps(row, self.config.rewrite_hotkey).pack(side="left")
-        ttk.Button(row, text=self.t("change"), command=lambda: self._record_hotkey("rewrite")).pack(
-            side="left", padx=(12, 0))
-        if self.config.rewrite_hotkey:
-            ttk.Button(row, text=self.t("wr_remove_key"),
-                       command=lambda: (self.engine.set_rewrite_hotkey(""), self._build())).pack(side="left", padx=6)
         ttk.Label(row, text=self.t("rw_with")).pack(side="left", padx=(24, 8))
         names = [p["name"] for p in self.config.presets or []]
         ids = [p["id"] for p in self.config.presets or []]
@@ -361,6 +405,7 @@ class WritingPage:
         add_signature, subject = compose.preset_flags(p)
         self.preset_sig_var.set(add_signature)
         self.preset_subj_var.set(subject)
+        self.preset_upper_var.set(bool(p.get("uppercase")))
         self._keycaps(self.preset_key_row, p.get("hotkey", "")).pack(side="left")
         ttk.Button(self.preset_key_row, text=self.t("change"),
                    command=lambda: self._record_hotkey(f"preset:{p['id']}")).pack(side="left", padx=(12, 0))
@@ -376,6 +421,7 @@ class WritingPage:
             p["instructions"] = self.preset_text.get("1.0", "end").strip()
             p["add_signature"] = bool(self.preset_sig_var.get())
             p["subject"] = bool(self.preset_subj_var.get())
+            p["uppercase"] = bool(self.preset_upper_var.get())
 
     def _preset_expand(self) -> None:
         """The instructions in a large, resizable window (synced back into the editor on « Valider »)."""

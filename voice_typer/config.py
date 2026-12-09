@@ -53,6 +53,7 @@ class Config:
     all_cores: bool = True          # use about one thread per physical core (CTranslate2 defaults to 4)
     dictation_audio: str = "off"    # the PC's other sounds while dictating: "off" | "mute" | "pause" (media.py)
     numbers_as_digits: bool = True  # "vingt-cinq" → "25", "trois virgule cinq pour cent" → "3,5 %" — numerals.py
+    end_punctuation: bool = True    # close the last sentence ("." / "?") when Whisper forgot — punctuation.py
     remove_fillers: bool = True     # drop "euh", "hum", "um" and repeated words ("le le") — cleanup.py
     rewrite_hotkey: str = ""        # rewrite the selected text with a preset ("" = off)
     rewrite_preset: str = "fix"     # preset id used by rewrite_hotkey
@@ -71,7 +72,7 @@ class Config:
     auto_update: bool = True        # check the releases repository for a newer version
     skipped_update: str = ""        # version the user chose to skip
     sample_rate: int = 16_000
-    settings_version: int = 3
+    settings_version: int = 4
 
     @classmethod
     def load(cls) -> "Config":
@@ -103,7 +104,15 @@ class Config:
                     for k in ("add_signature", "subject"):
                         if k in d:
                             p[k] = d[k]
-        cfg.settings_version = 3
+        if known.get("settings_version", 1) < 4 and cfg.presets and not any(p.get("uppercase") for p in cfg.presets):
+            # 0.20.14: the « MAJUSCULES » preset joins the user's own list
+            from voice_typer.writer import UPPER_PRESET
+
+            upper = dict(UPPER_PRESET["fr" if cfg.ui_language == "fr" else "en"])
+            if any(p.get("id") == "upper" for p in cfg.presets):
+                upper["id"] = "upper2"
+            cfg.presets.append(upper)
+        cfg.settings_version = 4
         # French and English only (models are multilingual or French / English specialists).
         cfg.favorite_languages = ["fr", "en"]
         if cfg.language not in (None, "fr", "en"):

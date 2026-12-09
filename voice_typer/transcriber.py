@@ -8,6 +8,7 @@ gpu.setup_dll_paths()  # must run before CTranslate2 needs cuBLAS
 
 from faster_whisper import WhisperModel  # noqa: E402
 
+from voice_typer.punctuation import join_segments  # noqa: E402
 from voice_typer.speed import decode_options  # noqa: E402
 
 
@@ -43,4 +44,4 @@ class Transcriber:
             hotwords=hotwords,
             **decode_options(mode, self.device),
         )
-        return " ".join(seg.text.strip() for seg in segments).strip()
+        return join_segments(seg.text for seg in segments)   # a period back between pieces cut at a pause

@@ -315,9 +315,14 @@ KEY_NAMES = {
 
 # AI writing (post-processing presets)
 STRINGS["fr"].update({
-    "nav_writing": "Écriture IA",
-    "title_writing": "Écriture IA",
-    "sub_writing": "Dictez avec un raccourci de préréglage : une IA locale met le texte en forme avant de l'écrire.",
+    "nav_writing": "Écriture IA & raccourcis",
+    "title_writing": "Écriture IA & raccourcis",
+    "sc_all_title": "Raccourcis clavier",
+    "sc_all_sub": "Tous les raccourcis de Voice Typer, au même endroit.",
+    "sc_all_note": "Un raccourci ne peut servir qu'à une seule chose : Voice Typer vous avertit s'il est déjà pris.",
+    "sc_preset": "Dicter avec « {name} »",
+    "sc_open": "Modifier les raccourcis…",
+    "sub_writing": "Tous vos raccourcis clavier, et les préréglages : une IA locale met le texte en forme avant de l'écrire.",
     "wr_model_title": "IA d'écriture (100 % locale)",
     "wr_model_sub": "Fonctionne dans Voice Typer, sans Ollama ni autre logiciel à installer. "
                     "Téléchargée une seule fois, puis tout reste hors ligne.",
@@ -337,6 +342,7 @@ STRINGS["fr"].update({
     "wr_new": "Nouveau", "wr_duplicate": "Dupliquer", "wr_new_name": "Nouveau préréglage",
     "wr_copy_suffix": "(copie)",
     "wr_name": "Nom", "wr_hotkey": "Raccourci", "wr_remove_key": "Retirer",
+    "wr_uppercase": "Tout écrire en MAJUSCULES (sans consignes : instantané, sans l'IA)",
     "wr_instructions": "Consignes pour l'IA",
     "wr_instructions_hint": "Décrivez le résultat voulu (ton, salutation, paragraphes…). La signature et l'objet se "
                             "règlent avec les cases sous la zone : inutile de les décrire ici.",
@@ -397,9 +403,14 @@ STRINGS["fr"].update({
                            "application ; en cas de conflit, ce sont elles qui l'emportent.",
 })
 STRINGS["en"].update({
-    "nav_writing": "AI writing",
-    "title_writing": "AI writing",
-    "sub_writing": "Dictate with a preset shortcut: a local AI formats the text before typing it.",
+    "nav_writing": "AI writing & shortcuts",
+    "title_writing": "AI writing & shortcuts",
+    "sc_all_title": "Keyboard shortcuts",
+    "sc_all_sub": "All of Voice Typer's shortcuts, in one place.",
+    "sc_all_note": "A shortcut can only do one thing: Voice Typer warns you if it is already taken.",
+    "sc_preset": "Dictate with “{name}”",
+    "sc_open": "Change shortcuts…",
+    "sub_writing": "All your keyboard shortcuts, and the presets: a local AI formats the text before typing it.",
     "wr_model_title": "Writing AI (100% local)",
     "wr_model_sub": "Runs inside Voice Typer — no Ollama or other software to install. "
                     "Downloaded once, then everything stays offline.",
@@ -418,6 +429,7 @@ STRINGS["en"].update({
     "wr_col_name": "Preset", "wr_col_key": "Shortcut",
     "wr_new": "New", "wr_duplicate": "Duplicate", "wr_new_name": "New preset", "wr_copy_suffix": "(copy)",
     "wr_name": "Name", "wr_hotkey": "Shortcut", "wr_remove_key": "Remove",
+    "wr_uppercase": "Write everything in CAPITALS (no instructions: instant, no AI)",
     "wr_instructions": "Instructions for the AI",
     "wr_instructions_hint": "Describe the result you want (tone, greeting, paragraphs…). The signature and the "
                             "subject are set with the boxes below the area: no need to describe them here.",
@@ -767,6 +779,7 @@ STRINGS["fr"].update({
     "set_close_quit": "Quitter complètement Voice Typer",
     "set_close_ask": "Me demander",
     "set_remove_fillers": "Retirer les hésitations (euh, hum…) et les mots répétés",
+    "set_end_punctuation": "Toujours terminer la phrase par un point (ou « ? » pour une question)",
     "set_numbers_digits": "Écrire les nombres en chiffres (« vingt-cinq » → 25, « dix pour cent » → 10 %)",
     "set_mic_button": "Bouton micro flottant (clic = dicter, clic droit = menu)",
     "set_mic_button_note": "Un rond vert toujours visible, à déplacer où vous voulez : cliquez pour commencer, "
@@ -876,6 +889,7 @@ STRINGS["en"].update({
     "set_close_quit": "Quit Voice Typer completely",
     "set_close_ask": "Ask me",
     "set_remove_fillers": "Remove hesitations (um, uh…) and repeated words",
+    "set_end_punctuation": "Always end the sentence with a period (or \"?\" for a question)",
     "set_numbers_digits": "Write numbers as digits (\"twenty-five\" → 25, \"ten percent\" → 10%)",
     "set_mic_button": "Floating mic button (click = dictate, right-click = menu)",
     "set_mic_button_note": "An always-visible green circle you can move anywhere: click to start, click again "

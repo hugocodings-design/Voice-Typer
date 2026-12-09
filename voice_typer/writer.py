@@ -165,6 +165,16 @@ def new_preset_id() -> str:
     return uuid.uuid4().hex[:8]
 
 
+# « MAJUSCULES »: the dictation in capitals, no AI needed (instant, works without the writing model). Instructions
+# may be added: the AI then rewrites first and the result is put in capitals.
+UPPER_PRESET = {
+    "fr": {"id": "upper", "name": "MAJUSCULES", "hotkey": "", "instructions": "", "uppercase": True,
+           "add_signature": False, "subject": False},
+    "en": {"id": "upper", "name": "CAPITALS", "hotkey": "", "instructions": "", "uppercase": True,
+           "add_signature": False, "subject": False},
+}
+
+
 def default_presets(ui: str) -> list[dict]:
     if ui != "fr":
         return [
@@ -187,6 +197,7 @@ def default_presets(ui: str) -> list[dict]:
                 "sentences, no introduction or conclusion.")},
             {"id": "fix", "name": "Fix only", "hotkey": "", "instructions": (
                 "Only fix grammar, spelling and punctuation and remove hesitations. Do not rephrase.")},
+            dict(UPPER_PRESET["en"]),
         ]
     return [
         {"id": "email", "name": "Courriel", "hotkey": "f2", "instructions": (
@@ -211,6 +222,7 @@ def default_presets(ui: str) -> list[dict]:
         {"id": "fix", "name": "Correction seule", "hotkey": "", "instructions": (
             "Corrige seulement la grammaire, l'orthographe et la ponctuation et retire les hésitations. "
             "Ne reformule pas.")},
+        dict(UPPER_PRESET["fr"]),
     ]
 
 

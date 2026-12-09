@@ -81,6 +81,13 @@ class WriterMixin:
     def rewrite(self, text: str, preset: dict) -> str:
         """Blocking: rewrite text with a preset."""
         instructions = preset.get("instructions", "")
+        if preset.get("uppercase"):     # « MAJUSCULES »: no AI unless the preset also has instructions
+            from voice_typer.punctuation import uppercase
+
+            if instructions.strip():
+                return uppercase(self.rewrite(text, {**preset, "uppercase": False}))
+            self.last_rewrite_timings = {"rewrite": 0.0}
+            return uppercase(text)
         from voice_typer.compose import preset_flags
 
         add_signature, subject = preset_flags(preset)
