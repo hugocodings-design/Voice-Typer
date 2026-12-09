@@ -74,6 +74,11 @@ class WritingPage:
 
         self._shortcuts_card(body, pad)
 
+        # --- dictation language (moved from Home, 0.20.15)
+        c = self._card(body, self.t("home_lang_title"), self.t("home_lang_sub"), **pad)
+        self.lang_buttons = ttk.Frame(c)
+        self.lang_buttons.pack(anchor="w", fill="x")
+
         # --- model
         c = self._card(body, self.t("wr_model_title"), self.t("wr_model_sub"), **pad)
         row = ttk.Frame(c)

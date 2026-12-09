@@ -39,27 +39,7 @@ class HomePage:
         ttk.Label(hero, textvariable=self.last_var, wraplength=720, justify="left").pack(anchor="w", pady=(6, 0))
         self._render_home_status()
 
-        row = self._columns(body)
-        row.pack_configure(padx=(0, 14))
-        lang = self._card(row, self.t("home_lang_title"), self.t("home_lang_sub"), col=0, wrap=330)
-        self.lang_buttons = ttk.Frame(lang)
-        self.lang_buttons.pack(anchor="w", fill="x")
-
-        # every shortcut is changed in one place: Écriture IA & raccourcis (0.20.14)
-        sc = self._card(row, self.t("shortcut_title"), col=1)
-        caps_row = ttk.Frame(sc)
-        caps_row.pack(fill="x")
-        self._keycaps(caps_row, self.config.hotkey).pack(side="left")
-        ttk.Label(sc, text=self.t({"hold": "mode_hold", "toggle": "mode_toggle", "auto": "mode_auto"}
-                                  .get(self.config.mode, "mode_hold")), style="Muted.TLabel", wraplength=330,
-                  justify="left").pack(anchor="w", pady=(8, 0))
-        self.home_presets_var = tk.StringVar()
-        ttk.Label(sc, textvariable=self.home_presets_var, style="Muted.TLabel", wraplength=330,
-                  justify="left").pack(anchor="w", pady=(6, 0))
-        self._render_home_presets()
-        ttk.Button(sc, text=self.t("sc_open"), command=lambda: self._show_page("writing")).pack(anchor="w",
-                                                                                               pady=(10, 0))
-
+        # language and shortcuts live on « Écriture IA & raccourcis » (0.20.15): Home = status + history
         hist = self._card(body, self.t("history_title"), padx=(0, 14))
         wrap = ttk.Frame(hist)
         wrap.pack(fill="both", expand=True)

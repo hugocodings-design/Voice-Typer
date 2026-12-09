@@ -121,7 +121,7 @@ Separate project and repo from Speechify (`../SPEECHIFY HUGO`).
   to existing lists): no AI when the preset has no instructions (`WriterMixin.rewrite`, `wake_home` skips the writer)
 - Shortcuts (0.20.14): ALL in one card « Raccourcis clavier » at the top of the page Écriture IA & raccourcis
   (`WritingPage._shortcuts_card`: dictation + mode, language, paste last, undo, rewrite selection, one row per preset);
-  Home only shows the dictation key + mode + a button to that page
+  0.20.15: the dictation-language card moved there too (`lang_buttons`, right after the shortcuts card); Home = status hero + history only
 - `commands.py` — voice commands applied after dictionary replacements (`config.voice_commands`); `reference()` feeds the Help page
 - Esc cancels a recording (`keyboard.on_press_key("esc", suppress=True)` armed only while recording)
 - `rewrite_hotkey` copies the selection (sentinel + Ctrl+C), rewrites it with `rewrite_preset`, pastes; `app_presets` map an exe (`winapp.foreground_exe()`) to a preset for the main hotkey

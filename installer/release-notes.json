@@ -1,6 +1,6 @@
 {
-  "version": "0.20.14",
-  "fr": "Fin de phrase : le point (ou « ? » pour une question) n'est plus oublié. Tous les raccourcis clavier sont maintenant au même endroit (Écriture IA & raccourcis). Nouveau préréglage « MAJUSCULES » : la dictée écrite tout en majuscules, instantanément",
-  "en": "Sentence ends: the period (or \"?\" for a question) is no longer forgotten. All keyboard shortcuts are now in one place (AI writing & shortcuts). New \"CAPITALS\" preset: the dictation written in capitals, instantly",
+  "version": "0.20.15",
+  "fr": "L'accueil est simplifié : la langue de dictée et tous les raccourcis sont maintenant dans « Écriture IA & raccourcis ». L'accueil garde l'état et l'historique",
+  "en": "Simpler Home: the dictation language and all shortcuts are now in “AI writing & shortcuts”. Home keeps the status and the history",
   "required": false
 }
