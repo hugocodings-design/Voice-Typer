@@ -212,6 +212,50 @@ def _assemble(text: str, lang: str) -> str:
     return text
 
 
+# ---- « tiret » / « trait d'union » outside an address (0.20.17) ---------------------------------------------
+_HYPHEN_WORDS = {"fr": ("trait d'union", "tiret"), "en": ("hyphen",)}
+# a voice command (applied after us) ends right before: « à la ligne tiret » = list item, « virgule tiret » = " - "
+_LINE_COMMANDS = {"ligne", "paragraphe", "line", "paragraph"}
+_OTHER_COMMANDS = {"virgule", "point", "points", "exclamation", "interrogation", "comma", "period", "colon"}
+_ARTICLES = {"fr": {"le", "un", "du", "au", "ce", "des", "les", "ces", "mon", "ton", "son"},
+             "en": {"the", "a", "an", "this", "that"}}
+
+
+def _hyphens(text: str, lang: str) -> str:
+    """« Jean tiret Pierre » → Jean-Pierre, « porte trait d'union monnaie » → porte-monnaie, « tiret » at the start of
+    a line → "- " (list), « un tiret » / « le tiret » (the word itself) is left alone. « tiret bas » is "_" (done
+    before)."""
+    pat = re.compile(rf"(?<![\w'’-])(?:{_alt(_HYPHEN_WORDS[lang])})(?![\w'’-])(?![ \t,.]+bas\b)", re.I)
+    out, last = [], 0
+    for m in pat.finditer(text):
+        before, after = text[last:m.start()], text[m.end():]
+        prev = re.search(r"([\w'’]+)[ \t]*[,.]?[ \t]*\Z", before)
+        line_start = re.search(r"(?:\A|\n)[ \t]*\Z", before)
+        nxt = re.match(r"[ \t]*[,.]?[ \t]*(?=[\w])", after)
+        if line_start or (prev and prev.group(1).lower() in _LINE_COMMANDS):   # « à la ligne tiret pain »
+            out.append(before if line_start else before[:prev.end(1)] + " ")
+            out.append("- ")
+            last = m.end() + (nxt.end() if nxt else len(re.match(r"[ \t]*", after).group(0)))
+            continue
+        if prev and prev.group(1).lower() in _ARTICLES[lang]:
+            continue   # « ajoute un tiret » talks about the dash: keep the word
+        if prev and prev.group(1).lower() in _OTHER_COMMANDS:   # « virgule tiret » : the command stays readable
+            out.append(before[:prev.end(1)])
+            out.append(" -" + (" " if nxt else ""))
+            last = m.end() + (nxt.end() if nxt else 0)
+            continue
+        if prev and nxt:
+            out.append(before[:prev.end(1)])
+            out.append("-")
+            last = m.end() + nxt.end()
+        elif prev:     # at the end: « … tiret » → "…-"
+            out.append(before[:prev.end(1)])
+            out.append("-")
+            last = m.end()
+    out.append(text[last:])
+    return "".join(out)
+
+
 def apply(text: str, language: str | None) -> str:
     """Spoken symbols → symbols, spoken addresses → addresses. language None (auto) tries French then English."""
     if not text:
@@ -219,6 +263,7 @@ def apply(text: str, language: str | None) -> str:
     for lang in _langs(language):
         text = _replace_symbols(text, lang)
         text = _assemble(text, lang)
+        text = _hyphens(text, lang)
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"[ \t]+([,.])(?=\s|$)", r"\1", text)
     return text.strip(" \t")
@@ -230,8 +275,10 @@ def reference(ui: str) -> list[tuple[str, str]]:
         return [("« a commercial » / « arobase »", "@"),
                 ("« jean point tremblay a commercial gmail point com »", "jean.tremblay@gmail.com"),
                 ("« exemple point com »  ·  « tiret » / « souligné » dans une adresse", "exemple.com  ·  -  _"),
+                ("« Jean tiret Pierre »  ·  « porte trait d'union monnaie »", "Jean-Pierre  ·  porte-monnaie"),
                 ("« esperluette » / « barre oblique » / « dièse » / « astérisque »", "&  /  #  *")]
     return [("“at sign” (or “at” inside an address)", "@"),
             ("“john dot smith at gmail dot com”", "john.smith@gmail.com"),
             ("“example dot com”  ·  “dash” / “underscore” in an address", "example.com  ·  -  _"),
+            ("“well hyphen known”", "well-known"),
             ("“ampersand” / “slash” / “hashtag” / “asterisk”", "&  /  #  *")]

@@ -1,6 +1,6 @@
 {
-  "version": "0.20.16",
-  "fr": "Raccourcis : F1 et Alt+F1 (ou Ctrl+F2 et Ctrl+Maj+F2) sont maintenant deux raccourcis différents. Un raccourci ne se déclenche plus quand une autre touche Ctrl, Maj, Alt ou Windows est enfoncée.",
-  "en": "Shortcuts: F1 and Alt+F1 (or Ctrl+F2 and Ctrl+Shift+F2) are now two different shortcuts. A shortcut no longer fires while another Ctrl, Shift, Alt or Windows key is held.",
+  "version": "0.20.17",
+  "fr": "Dictée du trait d'union : « Jean tiret Pierre » donne Jean-Pierre, « porte trait d'union monnaie » donne porte-monnaie, et « tiret » en début de ligne (ou après « à la ligne ») commence une liste « - ».",
+  "en": "Dictating hyphens: “well hyphen known” gives well-known; in French, « tiret » at the start of a line starts a “- ” list.",
   "required": false
 }

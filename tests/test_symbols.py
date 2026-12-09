@@ -85,3 +85,26 @@ def test_at_as_whisper_writes_it(said):
 ])
 def test_more_ordinary_speech(text):
     assert symbols.apply(text, None) == text
+
+
+# ---- 0.20.17: « tiret » / « trait d'union » outside an address -----------------------------------------------
+@pytest.mark.parametrize("said, typed", [
+    ("Jean tiret Pierre est arrivé.", "Jean-Pierre est arrivé."),
+    ("Jean, tiret, Pierre.", "Jean-Pierre."),
+    ("C'est un porte trait d'union monnaie.", "C'est un porte-monnaie."),
+    ("Le numéro est A tiret 12.", "Le numéro est A-12."),
+    ("Ajoute un tiret ici.", "Ajoute un tiret ici."),
+    ("tiret acheter du lait", "- acheter du lait"),
+    ("Liste:\nTiret pain\ntiret lait", "Liste:\n- pain\n- lait"),
+    ("Liste à la ligne tiret pain", "Liste à la ligne - pain"),
+    ("jean tiret bas tremblay a commercial gmail point com", "jean_tremblay@gmail.com"),
+    ("marie tiret eve a commercial gmail point com", "marie-eve@gmail.com"),
+])
+def test_hyphen_fr(said, typed):
+    assert symbols.apply(said, "fr") == typed
+
+
+def test_hyphen_en_and_auto():
+    assert symbols.apply("a well hyphen known fact", "en") == "a well-known fact"
+    assert symbols.apply("the hyphen is long", "en") == "the hyphen is long"
+    assert symbols.apply("Jean tiret Pierre", None) == "Jean-Pierre"
