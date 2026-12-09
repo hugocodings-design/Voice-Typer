@@ -26,6 +26,38 @@ SINGLE_KEYS_OK = {f"f{i}" for i in range(1, 25)} | {
 }
 _MASK_VK = 0xE8  # unassigned virtual key
 
+# Modifier families: a shortcut fires only when exactly its own families are held, so F1 and Alt+F1
+# (or Ctrl+F2 and Ctrl+Shift+F2) are two different shortcuts (0.20.16).
+_FAMILY_KEYS = {
+    "ctrl": ("left ctrl", "right ctrl"),
+    "shift": ("left shift", "right shift"),
+    "alt": ("left alt", "right alt"),
+    "windows": ("left windows", "right windows"),
+}
+
+
+def _families(key: str) -> set[str]:
+    if key == "alt gr":   # Windows reports Alt Gr as Ctrl + Alt
+        return {"ctrl", "alt"}
+    return {f for f in _FAMILY_KEYS if f in key}
+
+
+def other_modifier_held(mods: list[str], trigger: str, pressed: Callable[[str], bool]) -> bool:
+    """True when a modifier that is not part of the combo is held (e.g. Alt while F1 alone is the combo)."""
+    allowed: set[str] = set()
+    for key in [*mods, trigger]:
+        allowed |= _families(key)
+    for family, keys in _FAMILY_KEYS.items():
+        if family in allowed:
+            continue
+        for k in keys:
+            try:
+                if pressed(k):
+                    return True
+            except ValueError:   # key name unknown to this keyboard layout
+                continue
+    return False
+
 
 def _send_mask_key() -> None:
     user32 = ctypes.windll.user32
@@ -91,7 +123,8 @@ class Hotkey:
         if event.event_type == keyboard.KEY_DOWN:
             if self._active:
                 return False  # auto-repeat while held: swallow
-            if all(keyboard.is_pressed(m) for m in self.mods):
+            if (all(keyboard.is_pressed(m) for m in self.mods)
+                    and not other_modifier_held(self.mods, self.trigger, keyboard.is_pressed)):
                 self._active = True
                 if self._needs_mask:
                     _send_mask_key()

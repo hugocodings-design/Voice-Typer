@@ -1,6 +1,6 @@
 {
-  "version": "0.20.15",
-  "fr": "L'accueil est simplifié : la langue de dictée et tous les raccourcis sont maintenant dans « Écriture IA & raccourcis ». L'accueil garde l'état et l'historique",
-  "en": "Simpler Home: the dictation language and all shortcuts are now in “AI writing & shortcuts”. Home keeps the status and the history",
+  "version": "0.20.16",
+  "fr": "Raccourcis : F1 et Alt+F1 (ou Ctrl+F2 et Ctrl+Maj+F2) sont maintenant deux raccourcis différents. Un raccourci ne se déclenche plus quand une autre touche Ctrl, Maj, Alt ou Windows est enfoncée.",
+  "en": "Shortcuts: F1 and Alt+F1 (or Ctrl+F2 and Ctrl+Shift+F2) are now two different shortcuts. A shortcut no longer fires while another Ctrl, Shift, Alt or Windows key is held.",
   "required": false
 }
