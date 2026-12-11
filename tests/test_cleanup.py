@@ -26,13 +26,13 @@ def test_suggested_app_presets_skip_taken_apps_and_missing_presets():
     from voice_typer.config import suggest_app_presets
 
     existing = [{"app": "Outlook.exe", "preset": "fix"}]
-    new = suggest_app_presets(existing, {"email", "message"})
+    new = suggest_app_presets(existing, {"email", "fix"})
     apps = {r["app"]: r["preset"] for r in new}
     assert "outlook.exe" not in apps            # the user's own rule wins
     assert apps["olk.exe"] == "email"
-    assert apps["ms-teams.exe"] == "message"
+    assert apps["ms-teams.exe"] == "fix"
     assert "onenote.exe" not in apps            # no "notes" preset: not suggested
-    assert suggest_app_presets(existing + new, {"email", "message"}) == []
+    assert suggest_app_presets(existing + new, {"email", "fix"}) == []
 
 
 def test_new_settings_travel_but_button_position_stays():

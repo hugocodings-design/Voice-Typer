@@ -517,7 +517,7 @@ STRINGS["fr"].update({
     "rw_empty_short": "Sélectionnez d'abord du texte",
     "ap_title": "Préréglage automatique selon l'application",
     "ap_sub": "Avec le raccourci de dictée normal, le préréglage associé à l'application active s'applique "
-              "tout seul (ex. Outlook → Courriel, Teams → Message rapide). Ailleurs, le texte reste tel quel.",
+              "tout seul (ex. Outlook → Courriel, Teams → Correction seule). Ailleurs, le texte reste tel quel.",
     "ap_col_app": "Application", "ap_col_preset": "Préréglage",
     "ap_add": "Associer une application…", "ap_dlg_app": "Application",
     "ap_dlg_hint": "Choisissez dans la liste ou tapez le nom du programme (ex. « thunderbird.exe »). "
@@ -550,7 +550,7 @@ STRINGS["en"].update({
     "rw_empty_short": "Select some text first",
     "ap_title": "Automatic preset per application",
     "ap_sub": "With the normal dictation shortcut, the preset linked to the active app applies by itself "
-              "(e.g. Outlook → Email, Teams → Quick message). Elsewhere, text stays as dictated.",
+              "(e.g. Outlook → Email, Teams → Fix only). Elsewhere, text stays as dictated.",
     "ap_col_app": "Application", "ap_col_preset": "Preset",
     "ap_add": "Link an application…", "ap_dlg_app": "Application",
     "ap_dlg_hint": "Pick from the list or type the program name (e.g. \"thunderbird.exe\"). "
@@ -872,7 +872,7 @@ STRINGS["fr"].update({
     "mb_hide": "Masquer le bouton",
     "mb_hidden": "Bouton masqué — réactivable dans Réglages",
     "ap_suggest": "Ajouter les suggestions",
-    "ap_suggest_hint": "Outlook → Courriel, Teams et Slack → Message rapide, OneNote → Notes",
+    "ap_suggest_hint": "Outlook → Courriel, Teams et Slack → Correction seule, OneNote → Notes",
     "ap_suggest_none": "Les suggestions sont déjà toutes associées.",
 })
 STRINGS["en"].update({
@@ -981,7 +981,7 @@ STRINGS["en"].update({
     "mb_hide": "Hide the button",
     "mb_hidden": "Button hidden — turn it back on in Settings",
     "ap_suggest": "Add the suggestions",
-    "ap_suggest_hint": "Outlook → Email, Teams and Slack → Quick message, OneNote → Bullet notes",
+    "ap_suggest_hint": "Outlook → Email, Teams and Slack → Fix only, OneNote → Bullet notes",
     "ap_suggest_none": "All the suggestions are already linked.",
 })
 

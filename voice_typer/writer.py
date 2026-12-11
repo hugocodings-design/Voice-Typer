@@ -78,50 +78,54 @@ EN_RULES_NOTE = ("The instructions below may be written in French: follow them, 
 SUBJECT_SYSTEM = (
     "Tu écris l'objet d'un courriel professionnel, comme le ferait son auteur. Réponds UNIQUEMENT par l'objet : "
     "une ligne de 4 à 10 mots, en français, sans guillemets, sans « Objet : », sans point final. "
-    "L'objet doit dire précisément de quoi parle le courriel : reprends les éléments concrets qui s'y trouvent "
-    "(nom du client ou de l'entreprise, produit, numéro, date, montant) et l'action attendue ou la nouvelle. "
-    "Jamais d'objet vague comme « Suivi », « Demande », « Information » ou « Question ». "
-    "Écris-le comme UNE phrase naturelle et cohérente, d'un seul tenant : jamais de deux-points, de tiret ni de "
-    "barre pour juxtaposer des morceaux (pas « Client : sujet »). "
-    "N'invente rien : seulement ce qui est dans le courriel ou dans la dictée."
+    "L'objet résume l'action ou l'information principale du courriel en un groupe nominal : commence par "
+    "l'action ou la nouvelle (Demande de…, Confirmation de…, Envoi de…, Retrait de…, Changement de…, Question "
+    "sur…), puis ce qu'elle concerne précisément (produit, carte, numéro, date, montant). "
+    "Ne mets JAMAIS le nom du destinataire (la personne saluée dans le courriel) ni « Bonjour » dans l'objet. "
+    "Pas d'objet vague d'un seul mot comme « Suivi », « Demande » ou « Information ». "
+    "UNE expression naturelle et cohérente : jamais de deux-points, de tiret ni de barre pour juxtaposer des "
+    "morceaux. N'invente rien : seulement ce qui est dans le courriel ou dans la dictée."
 )
 
 SUBJECT_SYSTEM_EN = (
     "You write the subject line of a professional email, as its author would. Answer ONLY with the subject: one "
-    "line of 4 to 10 words, in English, no quotes, no \"Subject:\", no final period. The subject must say exactly "
-    "what the email is about: use the concrete details it contains (client or company name, product, number, "
-    "date, amount) and the expected action or the news. Never a vague subject like \"Follow-up\", \"Request\", "
-    "\"Information\" or \"Question\". Write it as ONE natural, coherent phrase: never a colon, dash or bar to put pieces side by side "
-    "(not \"Client: topic\"). Invent nothing: only what is in the email or the dictation."
+    "line of 4 to 10 words, in English, no quotes, no \"Subject:\", no final period. The subject sums up the "
+    "email's main action or news as a noun phrase: start with the action or the news (Request to…, Confirmation "
+    "of…, Removal of…, Change of…, Question about…), then exactly what it concerns (product, card, number, date, "
+    "amount). NEVER put the recipient's name (the person greeted in the email) or \"Hello\" in the subject. "
+    "Never a vague one-word subject like \"Follow-up\", \"Request\" or \"Information\". ONE natural, "
+    "coherent phrase: never a colon, dash or bar to put pieces side by side. Invent nothing: only what is in the "
+    "email or the dictation."
 )
 
-# Worked examples for the subject (invented businesses): what a precise subject looks like.
+# Worked examples for the subject (invented businesses): the action or news, then what it is about.
 SUBJECT_SHOTS_FR = [
-    ("Courriel :\nJ'ai bien reçu votre soumission pour les trois terminaux de la boutique Fleurs Lina. Je la regarde "
-     "cette semaine. Pourriez-vous me confirmer si le prix inclut la livraison ?",
-     "Livraison incluse dans la soumission des 3 terminaux de Fleurs Lina ?"),
+    ("Courriel :\nJe viens d'envoyer la demande pour fermer le compte de la boutique Fleurs Lina. Ça devrait "
+     "prendre quelques jours.\n\nDestinataire (jamais dans l'objet) : Sophie",
+     "Demande de fermeture du compte de Fleurs Lina"),
     ("Courriel :\nLe terminal du Café du Port ne se connecte plus depuis ce matin. J'ai redémarré l'appareil sans "
-     "succès. Est-ce possible d'envoyer un technicien demain avant midi ?",
-     "Technicien demandé demain matin pour le terminal du Café du Port"),
-    ("Courriel :\nLe changement de propriétaire du Garage Morin est en cours. J'attends que le nouveau propriétaire "
-     "remplisse le formulaire, puis je vous l'envoie.",
-     "Formulaire en attente pour le changement de propriétaire du Garage Morin"),
+     "succès. Est-ce possible d'envoyer un technicien demain avant midi ?\n\nDestinataire (jamais dans "
+     "l'objet) : Marc",
+     "Demande de technicien pour le terminal du Café du Port"),
+    ("Courriel :\nJe vous confirme que le remboursement de 125 $ a été traité ce matin. Il apparaîtra sur votre "
+     "relevé d'ici 3 à 5 jours.\n\nDestinataire (jamais dans l'objet) : Julie",
+     "Confirmation du remboursement de 125 $"),
 ]
 SUBJECT_SHOTS_EN = [
-    ("Email:\nI received your quote for the three terminals at Lina's Flowers. I'll review it this week. Could "
-     "you confirm whether the price includes delivery?",
-     "Is delivery included in the quote for the 3 terminals at Lina's Flowers?"),
-    ("Email:\nThe terminal at Harbor Café has been offline since this morning. I restarted it without success. "
-     "Could you send a technician tomorrow before noon?",
-     "Technician needed tomorrow morning for the Harbor Café terminal"),
+    ("Email:\nI just sent the request to close the account for Lina's Flowers. It should take a few days."
+     "\n\nRecipient (never in the subject): Sophie",
+     "Request to close the Lina's Flowers account"),
+    ("Email:\nI confirm that the $125 refund was processed this morning. It will show on your statement within "
+     "3 to 5 days.\n\nRecipient (never in the subject): Julie",
+     "Confirmation of the $125 refund"),
 ]
 SUBJECT_RETRY = {
-    "fr": "L'objet « {s} » est trop vague, coupé par des deux-points ou ne correspond pas au courriel. Donne un objet "
-          "plus précis qui nomme le sujet exact (nom, produit, action) : UNE phrase naturelle de 4 à 10 mots, sans "
-          "deux-points ni tiret.",
-    "en": "The subject \"{s}\" is too vague, split by a colon or doesn't match the email. Give a more precise "
-          "subject naming the exact topic (name, product, action): ONE natural phrase of 4 to 10 words, no colon, "
-          "no dash.",
+    "fr": "L'objet « {s} » ne convient pas (trop vague, nom du destinataire, deux-points ou hors sujet). Donne "
+          "l'action ou l'information principale suivie de ce qu'elle concerne, comme « Demande de retrait des "
+          "cartes Amex et Discover » : UNE expression de 4 à 10 mots, sans le nom du destinataire.",
+    "en": "The subject \"{s}\" doesn't fit (too vague, recipient's name, colon or off-topic). Give the main action "
+          "or news followed by what it concerns, like \"Request to remove the Amex and Discover cards\": ONE "
+          "phrase of 4 to 10 words, without the recipient's name.",
 }
 
 # One worked example (few-shot): small models follow the format much better with it.
@@ -175,23 +179,44 @@ UPPER_PRESET = {
 }
 
 
+EMAIL_INSTRUCTIONS = {
+    "en": ("Format this dictation as a professional email.\n"
+           "- Start with a greeting: if the recipient is named in the dictation, \"Hello Mr.\" or "
+           "\"Hello Ms.\" followed by their last name and a comma; if no name is dictated, just write "
+           "\"Hello,\".\n"
+           "- Split each main idea into short paragraphs of 1 to 2 sentences, with a blank line between them.\n"
+           "- Fix grammar and punctuation and remove hesitations (um, so, like…) without changing the meaning.\n"
+           "- End with a short closing (\"Thank you,\" or \"Best regards,\")."),
+    "fr": ("Mets cette dictée en forme de courriel professionnel.\n"
+           "- Commence par une salutation : si le destinataire est nommé dans la dictée, « Bonjour "
+           "Monsieur » ou « Bonjour Madame » suivi de son nom de famille et d'une virgule ; si aucun nom "
+           "n'est dicté, écris seulement « Bonjour, ».\n"
+           "- Sépare chaque idée principale en petits paragraphes de 1 à 2 phrases, avec une ligne vide "
+           "entre les paragraphes.\n"
+           "- Corrige la grammaire et la ponctuation et retire les hésitations (euh, donc, genre…) sans "
+           "changer le sens.\n"
+           "- Termine par une formule de politesse courte (« Merci, » ou « Bonne journée, »)."),
+}
+# 0.20.18: two e-mail presets with the same rules, one with a subject line (« Message rapide » removed)
+EMAIL_NAMES = {"fr": ("Courriel", "Courriel avec objet", "Courriel sans objet"),
+               "en": ("Email", "Email with subject", "Email without subject")}
+
+
+def email_name(ui: str, subject: bool) -> str:
+    names = EMAIL_NAMES["fr" if ui == "fr" else "en"]
+    return names[1] if subject else names[0]
+
+
 def default_presets(ui: str) -> list[dict]:
-    if ui != "fr":
-        return [
-            {"id": "email", "name": "Email", "hotkey": "f2", "instructions": (
-                "Format this dictation as a professional email.\n"
-                "- Start with a greeting: if the recipient is named in the dictation, \"Hello Mr.\" or "
-                "\"Hello Ms.\" followed by their last name and a comma; if no name is dictated, just write "
-                "\"Hello,\".\n"
-                "- Split each main idea into short paragraphs of 1 to 2 sentences, with a blank line between them.\n"
-                "- Fix grammar and punctuation and remove hesitations (um, so, like…) without changing the meaning.\n"
-                "- End with a short closing (\"Thank you,\" or \"Best regards,\")."),
-             "add_signature": True, "subject": False},
-            {"id": "message", "name": "Quick message", "hotkey": "f3", "instructions": (
-                "Rewrite as a short, natural chat message (Teams, text) addressed directly to the person: if "
-                "the dictation says \"tell Mark that…\", start with \"Hi Mark,\" and write the message to Mark. "
-                "Fix mistakes and punctuation, remove hesitations and fillers (um, like…), keep a friendly "
-                "tone."), "add_signature": False, "subject": False},
+    lang = "fr" if ui == "fr" else "en"
+    email = [
+        {"id": "email", "name": email_name(lang, False), "hotkey": "f2", "instructions": EMAIL_INSTRUCTIONS[lang],
+         "add_signature": True, "subject": False},
+        {"id": "email_subject", "name": email_name(lang, True), "hotkey": "f3",
+         "instructions": EMAIL_INSTRUCTIONS[lang], "add_signature": True, "subject": True},
+    ]
+    if lang == "en":
+        return email + [
             {"id": "notes", "name": "Bullet notes", "hotkey": "f4", "instructions": (
                 "Turn the dictation into clear notes as a bulleted list (\"- \"), one idea per line, short "
                 "sentences, no introduction or conclusion.")},
@@ -199,23 +224,7 @@ def default_presets(ui: str) -> list[dict]:
                 "Only fix grammar, spelling and punctuation and remove hesitations. Do not rephrase.")},
             dict(UPPER_PRESET["en"]),
         ]
-    return [
-        {"id": "email", "name": "Courriel", "hotkey": "f2", "instructions": (
-            "Mets cette dictée en forme de courriel professionnel.\n"
-            "- Commence par une salutation : si le destinataire est nommé dans la dictée, « Bonjour "
-            "Monsieur » ou « Bonjour Madame » suivi de son nom de famille et d'une virgule ; si aucun nom "
-            "n'est dicté, écris seulement « Bonjour, ».\n"
-            "- Sépare chaque idée principale en petits paragraphes de 1 à 2 phrases, avec une ligne vide "
-            "entre les paragraphes.\n"
-            "- Corrige la grammaire et la ponctuation et retire les hésitations (euh, donc, genre…) sans "
-            "changer le sens.\n"
-            "- Termine par une formule de politesse courte (« Merci, » ou « Bonne journée, »)."),
-         "add_signature": True, "subject": False},
-        {"id": "message", "name": "Message rapide", "hotkey": "f3", "instructions": (
-            "Réécris comme un message court et naturel (Teams, texto) adressé directement à la personne : "
-            "si la dictée dit « dis à Marc que… », commence par « Salut Marc, » et écris le message à Marc. "
-            "Corrige les fautes et la ponctuation, retire les hésitations et les tics (euh, genre…), garde un "
-            "ton amical."), "add_signature": False, "subject": False},
+    return email + [
         {"id": "notes", "name": "Notes en points", "hotkey": "f4", "instructions": (
             "Transforme la dictée en notes claires sous forme de liste à puces (« - »), une idée par ligne, "
             "phrases courtes, sans introduction ni conclusion.")},
@@ -345,23 +354,30 @@ class Writer:
         return out
 
     def subject_for(self, body: str, dictation: str, english: bool) -> str:
-        """A precise subject: the e-mail's content (no greeting/signature) + the dictation for context, worked
-        examples, and one more try when the first answer is too short, generic or off-topic."""
+        """A subject that sums up the e-mail's action or news: its content (no greeting/signature) + the dictation
+        for context, worked examples, one more try when the first answer is too short, generic, off-topic or
+        names the recipient — whose name is taken out as a last resort."""
         core = compose.subject_source(body) or body
+        names = compose.recipient_names(body)
         system, shots = (SUBJECT_SYSTEM_EN, SUBJECT_SHOTS_EN) if english else (SUBJECT_SYSTEM, SUBJECT_SHOTS_FR)
         label, said = ("Email:", "What I dictated") if english else ("Courriel :", "Ce que j'ai dicté")
         ask = f"{label}\n{core}\n\n{said} : {dictation.strip()[:1500]}"
+        if names:
+            who = "Recipient (never in the subject): " if english else "Destinataire (jamais dans l'objet) : "
+            ask += f"\n\n{who}{' '.join(sorted(names))}"
         examples = tuple(a for _q, a in shots)
         source = f"{core}\n{dictation}"
         first = compose.clean_subject(self._generate(ask, system, max_tokens=48, shots=shots), one_line=False)
-        if compose.subject_ok(first, source, examples):
+        if compose.subject_ok(first, source, examples, names):
             return first
         retry = SUBJECT_RETRY["en" if english else "fr"].format(s=first)
         second = compose.clean_subject(self._generate(f"{ask}\n\n{retry}", system, max_tokens=48, shots=shots),
                                        one_line=False)
-        if compose.subject_ok(second, source, examples):
+        if compose.subject_ok(second, source, examples, names):
             return second
-        return max((first, second), key=lambda s: (s not in examples, min(len(s.split()), 10)))
+        best = max((first, second), key=lambda s: (s not in examples, not compose.has_name(s, names),
+                                                   min(len(s.split()), 10)))
+        return compose.drop_names(best, names)
 
 
 def _content_words(text: str) -> set[str]:

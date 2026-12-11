@@ -300,7 +300,45 @@ def _stems(text: str) -> set[str]:
     return {w[:5] for w in re.findall(r"[a-zà-ÿ0-9]+", text.lower()) if len(w) > 3}
 
 
-def subject_ok(subject: str, source: str, examples: tuple[str, ...] = ()) -> bool:
+_TITLES = {"monsieur", "madame", "mademoiselle", "m", "mme", "mlle", "me", "maître", "docteur", "dr", "mr", "mrs",
+           "ms", "miss", "sir", "cher", "chère", "chers", "chères", "dear", "à", "tous", "toutes", "all", "team",
+           "équipe", "everyone"}
+
+
+def recipient_names(body: str) -> set[str]:
+    """The names in the greeting (« Bonjour Karine, » / « Bonjour Madame Gagnon, » / "Hello Ms. Smith,"): the
+    subject must never repeat who the e-mail is sent to (0.20.18)."""
+    for line in body.strip().splitlines()[:3]:
+        line = line.strip()
+        m = _GREETING_LINE.match(line)
+        if not m:
+            continue
+        head = re.split(r"[,!:\n]", line[m.end():], maxsplit=1)[0]
+        return {w for w in re.findall(r"[A-ZÀ-Ý][\w'’-]+", head) if w.lower().strip(".") not in _TITLES}
+    return set()
+
+
+def drop_names(subject: str, names: set[str]) -> str:
+    """« Demande de retrait pour Karine » → « Demande de retrait »: the recipient's name (and the little word
+    that introduced it) taken out of a subject."""
+    if not names:
+        return subject
+    alt = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+    title = r"(?:(?:Monsieur|Madame|M\.|Mme|Mr\.?|Mrs\.?|Ms\.?)\s+)?"
+    s = re.sub(rf"\s*,?\s*\b(?:pour|à|a|avec|de|chez|for|to|with)\s+{title}(?:{alt})(?:\s+(?:{alt}))*\b", "",
+               subject, flags=re.I)
+    s = re.sub(rf"\b{title}(?:{alt})\b(?:'s|’s)?", "", s, flags=re.I)
+    s = re.sub(r"\s{2,}", " ", s).strip(" ,-–—")
+    s = re.sub(r"\s+(?:pour|à|de|du|des|avec|chez|for|to|with|et|and)$", "", s, flags=re.I)
+    return (s[:1].upper() + s[1:]) if s else subject
+
+
+def has_name(subject: str, names: set[str]) -> bool:
+    words = {w.lower() for w in re.findall(r"[\w'’-]+", subject)}
+    return any(n.lower() in words for n in names)
+
+
+def subject_ok(subject: str, source: str, examples: tuple[str, ...] = (), names: set[str] = frozenset()) -> bool:
     """A subject worth keeping: 3 to 14 words, not generic ("Suivi", "Demande"), about THIS e-mail (most of its
     words come from it — not invented, not copied from the worked examples)."""
     words = subject.split()
@@ -309,6 +347,8 @@ def subject_ok(subject: str, source: str, examples: tuple[str, ...] = ()) -> boo
     if re.search(r"[:|]|\s[–—-]\s", subject):   # « Client : sujet »: one coherent line wanted
         return False
     if re.sub(r"[^\w\s-]", "", subject.lower()).strip() in _GENERIC:
+        return False
+    if has_name(subject, names):   # « … pour Karine »: never the recipient in the subject
         return False
     stems = _stems(subject)
     if not stems:

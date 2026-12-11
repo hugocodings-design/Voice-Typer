@@ -71,5 +71,5 @@ def test_settings_migration_adds_upper(tmp_path, monkeypatch):
                                           "instructions": "x"}]}), encoding="utf-8")
     monkeypatch.setattr(config, "SETTINGS_FILE", f)
     cfg = config.Config.load()
-    assert [p["name"] for p in cfg.presets] == ["Mon courriel", "MAJUSCULES"]
-    assert cfg.settings_version == 4 and cfg.end_punctuation is True
+    assert [p["name"] for p in cfg.presets] == ["Mon courriel", "Mon courriel (avec objet)", "MAJUSCULES"]
+    assert cfg.settings_version == 5 and cfg.end_punctuation is True

@@ -3,6 +3,7 @@
 import pytest
 
 writer = pytest.importorskip("voice_typer.writer")
+from voice_typer import compose  # noqa: E402
 
 
 class FakeWriter(writer.Writer):
@@ -210,3 +211,40 @@ def test_a_subject_split_by_a_colon_is_asked_again():
 def test_examples_never_show_a_colon_subject():
     for _q, subject in writer.SUBJECT_SHOTS_FR + writer.SUBJECT_SHOTS_EN:
         assert ":" not in subject
+
+
+# ---- 0.20.18: subjects sum up the action, never name the recipient ---------------------------------------------
+KARINE = ("Bonjour Karine,\n\nJe viens d'envoyer la demande à l'instant de retirer les cartes Amex et Discover. Ça "
+          "devrait prendre quelques jours avant qu'elle ne soit effective.\n\nN'hésitez pas à m'appeler au "
+          "438-844-5989 pour toute question.\n\nMerci et à bientôt!")
+
+
+def test_recipient_named_in_subject_is_asked_again():
+    w = SubjectWriter(KARINE, ["Retrait des cartes Amex et Discover pour Karine",
+                               "Demande de retrait pour les cartes Amex et Discover"])
+    out = w.rewrite("dis à Karine que j'ai envoyé la demande de retirer les cartes Amex et Discover", "x", "",
+                    False, True)
+    assert out.startswith("Demande de retrait pour les cartes Amex et Discover\n\n")
+    assert "Destinataire (jamais dans l'objet) : Karine" in w.calls[1][0]
+
+
+def test_recipient_name_removed_as_a_last_resort():
+    w = SubjectWriter(KARINE, ["Retrait des cartes Amex et Discover pour Karine",
+                               "Karine, demande de retrait des cartes Amex"])
+    out = w.rewrite("dis à Karine que j'ai envoyé la demande", "x", "", False, True)
+    first = out.split("\n", 1)[0]
+    assert "Karine" not in first and "Amex" in first
+
+
+def test_recipient_names_and_drop_names():
+    assert compose.recipient_names("Bonjour Madame Gagnon,\n\nx") == {"Gagnon"}
+    assert compose.recipient_names("Bonjour,\n\nx") == set()
+    assert compose.recipient_names("Bonjour à tous,\n\nx") == set()
+    assert compose.drop_names("Demande de retrait pour Karine", {"Karine"}) == "Demande de retrait"
+    assert compose.drop_names("Karine, demande de retrait des cartes", {"Karine"}) == "Demande de retrait des cartes"
+
+
+def test_examples_never_name_their_recipient():
+    for q, subject in writer.SUBJECT_SHOTS_FR + writer.SUBJECT_SHOTS_EN:
+        name = q.rsplit(":", 1)[1].strip()
+        assert name not in subject

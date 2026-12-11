@@ -72,7 +72,7 @@ class Config:
     auto_update: bool = True        # check the releases repository for a newer version
     skipped_update: str = ""        # version the user chose to skip
     sample_rate: int = 16_000
-    settings_version: int = 4
+    settings_version: int = 5
 
     @classmethod
     def load(cls) -> "Config":
@@ -112,7 +112,9 @@ class Config:
             if any(p.get("id") == "upper" for p in cfg.presets):
                 upper["id"] = "upper2"
             cfg.presets.append(upper)
-        cfg.settings_version = 4
+        if known.get("settings_version", 1) < 5 and cfg.presets:
+            cfg.presets, cfg.app_presets = migrate_email_presets(cfg.presets, cfg.app_presets, cfg.ui_language)
+        cfg.settings_version = 5
         # French and English only (models are multilingual or French / English specialists).
         cfg.favorite_languages = ["fr", "en"]
         if cfg.language not in (None, "fr", "en"):
@@ -158,9 +160,43 @@ def save_history(items: list[dict]) -> None:
 # Per-application presets offered on the AI writing page (same idea as Voice Typer Mobile's defaults)
 SUGGESTED_APP_PRESETS = (
     ("outlook.exe", "email"), ("olk.exe", "email"),
-    ("ms-teams.exe", "message"), ("teams.exe", "message"), ("slack.exe", "message"),
+    ("ms-teams.exe", "fix"), ("teams.exe", "fix"), ("slack.exe", "fix"),
     ("onenote.exe", "notes"),
 )
+
+
+def migrate_email_presets(presets: list[dict], app_presets: list[dict], ui: str) -> tuple[list[dict], list[dict]]:
+    """0.20.18: « Message rapide » goes away and the e-mail preset gets its twin — same rules, the other subject
+    setting — so there is one « Courriel » and one « Courriel avec objet ». The user's own instructions,
+    signature switch and names are kept; the twin takes the quick-message shortcut when it is free."""
+    from voice_typer.compose import preset_flags
+    from voice_typer.writer import EMAIL_NAMES
+
+    names = EMAIL_NAMES["fr" if ui == "fr" else "en"]
+    message = next((p for p in presets if p.get("id") == "message"), None)
+    presets = [p for p in presets if p.get("id") != "message"]
+    # Teams / Slack rules that used « Message rapide »: « Correction seule » (no e-mail in a chat)
+    has_fix = any(p.get("id") == "fix" for p in presets)
+    app_presets = [{**r, "preset": "fix"} if r.get("preset") == "message" else r for r in app_presets
+                   if r.get("preset") != "message" or has_fix]
+    email = next((p for p in presets if p.get("id") == "email"), None)
+    if email is None or any(p.get("id") == "email_subject" for p in presets):
+        return presets, app_presets
+    add_signature, subject = preset_flags(email)
+    email["add_signature"], email["subject"] = add_signature, subject
+    twin = {**email, "id": "email_subject", "subject": not subject, "hotkey": ""}
+    default = email.get("name") in (names[0], "Courriel", "Email")
+    if subject:      # the user's e-mail already wrote a subject: the twin is the one without
+        if default:
+            email["name"] = names[1]
+        twin["name"] = names[2] if default else f"{email['name']} ({names[2].split(' ', 1)[1]})"
+    else:
+        twin["name"] = names[1] if default else f"{email['name']} ({names[1].split(' ', 1)[1]})"
+    key = (message or {}).get("hotkey") or ""
+    if key and not any(p.get("hotkey") == key for p in presets):
+        twin["hotkey"] = key
+    presets.insert(presets.index(email) + 1, twin)
+    return presets, app_presets
 
 
 def suggest_app_presets(app_presets: list[dict], preset_ids: set[str]) -> list[dict]:

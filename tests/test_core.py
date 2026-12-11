@@ -47,7 +47,7 @@ def settings_file(tmp_path, monkeypatch):
 
 def test_defaults_when_missing(settings_file):
     cfg = config_mod.Config.load()
-    assert cfg.ui_language == "fr" and cfg.presets and cfg.settings_version == 4
+    assert cfg.ui_language == "fr" and cfg.presets and cfg.settings_version == 5
 
 
 def test_v1_cpu_migrates_to_auto(settings_file):
@@ -67,7 +67,8 @@ def test_v2_presets_refreshed_keeping_user_hotkeys(settings_file):
            {"id": "mine", "name": "Perso", "hotkey": "", "instructions": "custom"}]
     settings_file.write_text(json.dumps({"presets": old, "settings_version": 2}))
     cfg = config_mod.Config.load()
-    email, mine, upper = cfg.presets
+    email, twin, mine, upper = cfg.presets
+    assert twin["id"] == "email_subject" and twin["subject"] is True and twin["instructions"] == email["instructions"]
     assert upper.get("uppercase") is True   # 0.20.14: « MAJUSCULES » added to the user's list
     assert email["hotkey"] == "f7" and email["name"] == "Mon courriel" and email["instructions"] != "old"
     assert mine["instructions"] == "custom"
@@ -102,10 +103,12 @@ def test_invented_greeting_guard(out, src, expected):
 @pytest.mark.parametrize("ui", ["fr", "en"])
 def test_default_presets_shape(ui):
     presets = default_presets(ui)
-    assert {p["id"] for p in presets} == {"email", "message", "notes", "fix", "upper"}
+    assert {p["id"] for p in presets} == {"email", "email_subject", "notes", "fix", "upper"}
     by_id = {p["id"]: p for p in presets}
     # the signature is a switch handled by code (compose.py), no longer a {signature} placeholder
-    assert by_id["email"]["add_signature"] is True and by_id["message"]["add_signature"] is False
+    assert by_id["email"]["add_signature"] is True and by_id["email_subject"]["add_signature"] is True
+    assert by_id["email"]["subject"] is False and by_id["email_subject"]["subject"] is True
+    assert by_id["email"]["instructions"] == by_id["email_subject"]["instructions"]
     assert all("{signature}" not in p["instructions"] for p in presets)
 
 

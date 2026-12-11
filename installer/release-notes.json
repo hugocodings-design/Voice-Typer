@@ -1,6 +1,6 @@
 {
-  "version": "0.20.17",
-  "fr": "Dictée du trait d'union : « Jean tiret Pierre » donne Jean-Pierre, « porte trait d'union monnaie » donne porte-monnaie, et « tiret » en début de ligne (ou après « à la ligne ») commence une liste « - ».",
-  "en": "Dictating hyphens: “well hyphen known” gives well-known; in French, « tiret » at the start of a line starts a “- ” list.",
+  "version": "0.20.18",
+  "fr": "Objets de courriel : l'IA résume l'action ou l'information (ex. « Demande de retrait pour les cartes Amex et Discover ») et ne met plus jamais le nom du destinataire. Deux préréglages identiques : « Courriel » (sans objet, F2) et « Courriel avec objet » (F3). « Message rapide » est retiré (Teams et Slack passent à « Correction seule »).",
+  "en": "Email subjects: the AI sums up the action or news (e.g. “Request to remove the Amex and Discover cards”) and never puts the recipient's name. Two identical presets: “Email” (no subject, F2) and “Email with subject” (F3). “Quick message” is removed (Teams and Slack use “Fix only”).",
   "required": false
 }

@@ -122,7 +122,7 @@ class WriterMixin:
         out = compose.drop_subject_label(out)
         if subject and out:
             first, sep, rest = out.partition("\n")
-            out = compose.one_line_subject(first) + sep + rest
+            out = compose.drop_names(compose.one_line_subject(first), compose.recipient_names(rest)) + sep + rest
         if add_signature:
             for sig in (self.config.signature, self.config.signature_en):
                 if sig.strip():
