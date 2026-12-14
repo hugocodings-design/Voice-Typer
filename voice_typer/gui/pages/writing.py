@@ -330,10 +330,13 @@ class WritingPage:
         else:
             text = self.t("wr_st_missing", size=info.size)
         home = eng.home_info
-        if home.get("state") == "ok" and not home.get("local"):
-            # « PC à la maison » answers: emails are written there; this PC's copy is only the fallback
+        if home.get("state") == "ok":
+            # « PC à la maison » (or Home Connections on this very PC) answers: emails are written there, on its
+            # graphics card; this PC's copy (on the processor when it is local) is only the fallback
             where = self.t("where_gpu" if home.get("writer_device", home.get("device")) == "cuda" else "where_cpu")
-            text = self.t("wr_st_home", where=where) + "\n" + self.t("wr_st_local_fallback", local=text)
+            local = home.get("local")
+            text = (self.t("wr_st_home_local" if local else "wr_st_home", where=where) + "\n"
+                    + self.t("wr_st_local_fallback_here" if local else "wr_st_local_fallback", local=text))
         self.llm_status.set(text)
         self.llm_btn.configure(state="disabled" if eng.writer_loading else "normal")
 
