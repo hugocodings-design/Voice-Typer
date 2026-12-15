@@ -225,7 +225,11 @@ def _hyphens(text: str, lang: str) -> str:
     """« Jean tiret Pierre » → Jean-Pierre, « porte trait d'union monnaie » → porte-monnaie, « tiret » at the start of
     a line → "- " (list), « un tiret » / « le tiret » (the word itself) is left alone. « tiret bas » is "_" (done
     before)."""
-    pat = re.compile(rf"(?<![\w'’-])(?:{_alt(_HYPHEN_WORDS[lang])})(?![\w'’-])(?![ \t,.]+bas\b)", re.I)
+    words = _alt(_HYPHEN_WORDS[lang])
+    # Whisper often glues the word to its neighbours: « Jean-tiret-Pierre », « porte-trait-d'union-monnaie »
+    text = re.sub(rf"(?<=\w)[-‐]((?:{words}))(?=[-‐]\w|(?![\w'’-]))", r" \1", text, flags=re.I)
+    text = re.sub(rf"(?<![\w'’-])((?:{words}))[-‐](?=\w)(?!bas\b)", r"\1 ", text, flags=re.I)
+    pat = re.compile(rf"(?<![\w'’-])(?:{words})(?![\w'’-])(?![ \t,.]+bas\b)", re.I)
     out, last = [], 0
     for m in pat.finditer(text):
         before, after = text[last:m.start()], text[m.end():]

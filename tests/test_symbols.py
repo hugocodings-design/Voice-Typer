@@ -99,6 +99,13 @@ def test_more_ordinary_speech(text):
     ("Liste à la ligne tiret pain", "Liste à la ligne - pain"),
     ("jean tiret bas tremblay a commercial gmail point com", "jean_tremblay@gmail.com"),
     ("marie tiret eve a commercial gmail point com", "marie-eve@gmail.com"),
+    # Whisper glues the spoken word to its neighbours
+    ("Jean-Tiret-Pierre est arrivé.", "Jean-Pierre est arrivé."),
+    ("Marie-tiret-Ève Tremblay", "Marie-Ève Tremblay"),
+    ("C'est un porte-trait-d'union-monnaie.", "C'est un porte-monnaie."),
+    ("Jean-trait d'union-Pierre", "Jean-Pierre"),
+    ("Saint-tiret Jérôme", "Saint-Jérôme"),
+    ("Est-ce que ça marche?", "Est-ce que ça marche?"),
 ])
 def test_hyphen_fr(said, typed):
     assert symbols.apply(said, "fr") == typed

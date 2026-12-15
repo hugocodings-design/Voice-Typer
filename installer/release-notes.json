@@ -1,6 +1,6 @@
 {
-  "version": "0.20.20",
-  "fr": "Sur le PC où tourne Home Connections, la copie de secours de l'IA d'écriture reste sur le processeur : elle ne remplit plus la carte graphique en double (courriels lents avec le modèle 3B).",
-  "en": "On the PC running Home Connections, the writing AI's fallback copy stays on the processor: it no longer fills the graphics card a second time (slow emails with the 3B model).",
+  "version": "0.20.21",
+  "fr": "« tiret » et « trait d'union » dictés deviennent un « - » même quand la transcription les colle aux mots voisins (« Jean-tiret-Pierre » → Jean-Pierre).",
+  "en": "Spoken « tiret » / « trait d'union » become \"-\" even when the transcription glues them to the next words (« Jean-tiret-Pierre » → Jean-Pierre).",
   "required": false
 }
