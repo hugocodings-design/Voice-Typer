@@ -1,6 +1,6 @@
 {
-  "version": "0.20.19",
-  "fr": "Écriture IA : sur le PC où tourne Home Connections, la page indique que les courriels sont écrits par Home Connections sur la carte graphique (la copie sur le processeur n'est qu'un secours).",
-  "en": "AI writing: on the PC running Home Connections, the page says emails are written by Home Connections on the graphics card (the processor copy is only a fallback).",
+  "version": "0.20.20",
+  "fr": "Sur le PC où tourne Home Connections, la copie de secours de l'IA d'écriture reste sur le processeur : elle ne remplit plus la carte graphique en double (courriels lents avec le modèle 3B).",
+  "en": "On the PC running Home Connections, the writing AI's fallback copy stays on the processor: it no longer fills the graphics card a second time (slow emails with the 3B model).",
   "required": false
 }
