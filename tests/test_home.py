@@ -251,3 +251,22 @@ def test_window_open_sends_presence_then_leaves():
     # the loop's last « open » may land just after « closed » (Home Connections then forgets it after 45 s)
     assert calls[0] is True and calls.count(False) == 1 and not eng._presence_thread.is_alive()
     eng._send_presence(Client(), None)             # errors are swallowed
+
+
+def test_on_the_home_pc_the_fallback_writer_stays_off_the_card(monkeypatch):
+    """Choosing a writing model in Voice Typer on the PC running Home Connections loaded a 2nd copy on the
+    8 GB card (3B: +4.4 GB → card full, e-mails crawled). The local copy is only the fallback: processor."""
+    from voice_typer import engine_home, engine_writer
+    from voice_typer.config import Config
+
+    made = []
+    monkeypatch.setattr("voice_typer.writer.Writer", lambda source, device, *a, **k: made.append(device) or object())
+    monkeypatch.setattr(engine_home, "local_home_key", lambda: KEY)
+    monkeypatch.setattr(home.HomeClient, "ping", lambda self: {"device": "cuda"})
+
+    eng = FakeEngine(Config())
+    eng.__class__ = type("EW", (eng.__class__, engine_writer.WriterMixin), {})
+    eng._make_writer()
+    eng._check_home()
+    eng._make_writer()
+    assert made == [eng.config.device, "cpu"]

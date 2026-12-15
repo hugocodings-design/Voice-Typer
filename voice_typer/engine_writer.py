@@ -43,7 +43,9 @@ class WriterMixin:
         from voice_typer.writer import Writer
 
         return models.retry_while_locked(
-            lambda: Writer(self.config.writing_model, self.config.device, "int8", "int8_float16",
+            # Home Connections on this PC has the graphics card: this copy is only the fallback (a second GPU copy
+            # filled the 8 GB card: 1.5B → +2.2 GB, 3B → +4.4 GB, and e-mails slowed to a crawl)
+            lambda: Writer(self.config.writing_model, self.model_device() or self.config.device, "int8", "int8_float16",
                            cpu_threads=cpu_threads(self.config.all_cores)))
 
     def load_writer(self, force: bool = False) -> None:
