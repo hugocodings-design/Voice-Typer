@@ -400,3 +400,53 @@ def with_subject(body: str, subject: str, language: str | None = None) -> str:
     if not subject:
         return body
     return f"{subject}\n\n{body}"
+
+
+# Stock e-mail sentences small models add on their own (0.20.22): (sentence pattern, dictated words that allow it).
+# A sentence matching a pattern goes unless the dictation holds one of its words; the closing line ("Merci,") and
+# the greeting are never touched.
+_STOCK = [(re.compile(p, re.I), re.compile(w, re.I)) for p, w in (
+    (r"\bj'esp[eè]re que (vous allez|tu vas|tout va|ce (courriel|message|mot)|vous vous portez)",
+     r"esp[eè]r|all(ez|er) bien|vas bien|va bien"),
+    (r"\bn'h[eé]sitez pas\b|\bn'h[eé]site pas\b", r"h[eé]sit|question|contact|appel|joindre|[eé]cri"),
+    (r"^\s*(si vous avez|pour toute) (des|d'autres|la moindre|une|toute)?\s*questions?\b",
+     r"question"),
+    (r"\b(je reste|je demeure|restant) (à|a) (votre|ta) (enti[eè]re )?disposition", r"disposition|disponible"),
+    (r"^\s*(je vous remercie|merci)( (à l'avance|d'avance|beaucoup))? (de|pour) (votre|ta) "
+     r"(attention|compr[eé]hension|collaboration|patience|temps|aide|confiance|courriel|message|r[eé]ponse|"
+     r"retour|envoi)",
+     r"merci|remerci|compr[eé]hension|collaboration|patience"),
+    (r"^\s*(au plaisir de (vous|te) (lire|parler|revoir)|dans l'attente de (votre|ta) r[eé]ponse|"
+     r"j'ai h[aâ]te de (vous|te) lire|en esp[eé]rant (avoir de vos nouvelles|une r[eé]ponse))",
+     r"plaisir|attente|attend|r[eé]pon|h[aâ]te|nouvelles|lire"),
+    (r"\bje vous prie d'agr[eé]er\b", r"agr[eé]|salutation"),
+    (r"\bi hope (this|you|you're|all is|everything)\b", r"\bhope\b|doing well|you('re| are) well"),
+    (r"\b(please )?(do not|don't) hesitate\b|\bfeel free to\b",
+     r"hesitat|question|contact|call|reach|feel free"),
+    (r"^\s*(if you have|should you have) any (further |other )?questions\b", r"question"),
+    (r"^\s*thank(s| you) (so much |in advance )?for your "
+     r"(time|attention|understanding|patience|help|cooperation|consideration|e-?mail|message|reply|response)",
+     r"thank|understanding|patience|cooperation"),
+    (r"^\s*(i look forward to|looking forward to|i await your)", r"forward|await|wait|reply|answer|hear"),
+)]
+
+
+def drop_stock_phrases(out: str, source: str) -> str:
+    """Removes the stock sentences a small model adds although they were not dictated ("J'espère que vous allez
+    bien.", "N'hésitez pas à me contacter.", "Merci de votre compréhension."). The first line (greeting) and the
+    closing line ("Merci," / "Bonne journée,") stay; when nothing else would be left, the text is kept as is."""
+    lines = out.split("\n")
+    kept_lines = []
+    for i, line in enumerate(lines):
+        if i == 0 or line.rstrip().endswith(","):
+            kept_lines.append(line)
+            continue
+        parts = re.split(r"(?<=[.!?])\s+", line)
+        kept = [p for p in parts
+                if not any(pat.search(p) and not allow.search(source) for pat, allow in _STOCK)]
+        if parts and not kept and line.strip():
+            continue   # the whole line was added: drop it (its blank line is collapsed below)
+        kept_lines.append(" ".join(kept))
+    result = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
+    body = [ln for ln in result.split("\n")[1:] if ln.strip() and not ln.rstrip().endswith(",")]
+    return result if body else out

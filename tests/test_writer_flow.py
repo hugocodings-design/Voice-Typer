@@ -248,3 +248,61 @@ def test_examples_never_name_their_recipient():
     for q, subject in writer.SUBJECT_SHOTS_FR + writer.SUBJECT_SHOTS_EN:
         name = q.rsplit(":", 1)[1].strip()
         assert name not in subject
+
+
+def test_stock_sentences_not_dictated_are_removed():
+    padded = ("Bonjour Madame Roy,\n\nJ'espère que vous allez bien. Le terminal est réparé.\n\n"
+              "N'hésitez pas à me contacter si vous avez des questions.\n\nMerci de votre compréhension,")
+    assert compose.drop_stock_phrases(padded, "courriel à madame Roy pour dire que le terminal est réparé") == (
+        "Bonjour Madame Roy,\n\nLe terminal est réparé.\n\nMerci de votre compréhension,")
+    # dictated for real: kept
+    said = "dis-lui que le terminal est réparé et que s'il a des questions il peut m'appeler"
+    out = "Bonjour,\n\nLe terminal est réparé. N'hésitez pas à m'appeler si vous avez des questions.\n\nMerci,"
+    assert compose.drop_stock_phrases(out, said) == out
+    en = ("Hello,\n\nI hope this email finds you well. The terminal is fixed.\n\nI look forward to hearing from "
+          "you.\n\nThank you,")
+    assert compose.drop_stock_phrases(en, "tell him the terminal is fixed") == (
+        "Hello,\n\nThe terminal is fixed.\n\nThank you,")
+
+
+def test_thanks_for_an_email_nobody_sent_is_removed():   # seen with Qwen 2.5 1.5B
+    out = ("Bonjour Madame Tremblay,\n\nJe vous remercie pour votre courriel. Je confirme que le paiement de "
+           "250 $ a été reçu ce matin.\n\nBonne journée,")
+    said = "courriel à madame Tremblay euh je confirme que le paiement de 250 $ a été reçu ce matin"
+    assert compose.drop_stock_phrases(out, said) == (
+        "Bonjour Madame Tremblay,\n\nJe confirme que le paiement de 250 $ a été reçu ce matin.\n\nBonne journée,")
+
+
+def test_stock_filter_never_empties_the_email():
+    out = "Bonjour,\n\nMerci de votre aide.\n\nBonne journée,"
+    assert compose.drop_stock_phrases(out, "un test") == out
+
+
+def test_rewrite_drops_added_stock_sentences():
+    w = FakeWriter("Bonjour,\n\nJ'espère que vous allez bien.\n\nC'est noté pour jeudi.\n\n"
+                   "Je reste à votre disposition pour toute question.\n\nMerci,")
+    out = w.rewrite("dis-lui que c'est noté pour jeudi", RULES, "Hugo", add_signature=True, subject=False)
+    assert out == "Bonjour,\n\nC'est noté pour jeudi.\n\nMerci,\nHugo"
+
+
+def test_example_adds_nothing_that_was_not_dictated():
+    assert "merci" not in writer.EXAMPLE_OUT.split("\n\n")[1].lower()
+    assert "thank" not in writer.EXAMPLE_OUT_EN.split("\n\n")[1].lower()
+    assert "n'ajoute aucune phrase" in writer.SYSTEM_FR
+
+
+def test_final_check_filters_home_answers_and_keeps_subject_and_signature():
+    pytest.importorskip("keyboard")
+    from voice_typer.config import Config
+    from voice_typer.engine_writer import WriterMixin
+
+    class Fake(WriterMixin):
+        config = Config()
+
+    Fake.config.signature = "Hugo\nMerci de votre collaboration."
+    Fake.config.signature_en = ""
+    body = ("Terminal réparé\n\nBonjour Marc,\n\nJ'espère que vous allez bien.\n\nLe terminal est réparé.\n\n"
+            "Merci,\nHugo\nMerci de votre collaboration.")
+    out = Fake()._final_check(body, True, True, "courriel à Marc, le terminal est réparé")
+    assert out == ("Terminal réparé\n\nBonjour Marc,\n\nLe terminal est réparé.\n\n"
+                   "Merci,\nHugo\nMerci de votre collaboration.")

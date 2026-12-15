@@ -1,6 +1,6 @@
 {
-  "version": "0.20.21",
-  "fr": "« tiret » et « trait d'union » dictés deviennent un « - » même quand la transcription les colle aux mots voisins (« Jean-tiret-Pierre » → Jean-Pierre).",
-  "en": "Spoken « tiret » / « trait d'union » become \"-\" even when the transcription glues them to the next words (« Jean-tiret-Pierre » → Jean-Pierre).",
+  "version": "0.20.22",
+  "fr": "Écriture IA : l'IA n'ajoute plus de phrases que vous n'avez pas dictées (« J'espère que vous allez bien », « N'hésitez pas à me contacter », « Je vous remercie pour votre courriel »…) ; consignes plus strictes et filtre automatique.",
+  "en": "AI writing: the AI no longer adds sentences you did not dictate (\"I hope you are well\", \"Feel free to reach out\", \"Thank you for your email\"…); stricter rules and an automatic filter.",
   "required": false
 }
