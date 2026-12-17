@@ -326,7 +326,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
                 self._voice_undo()
                 return
             if self.config.voice_commands:
-                text = symbols.apply(text, language)     # « a commercial » → @, spoken e-mail addresses
+                text = symbols.apply(text, language, self.config.dash_spaced)     # « a commercial » → @, spoken e-mail addresses
                 text = commands.apply(text, language)
             if self.config.end_punctuation:
                 text = punctuation.finish(text, language)     # « . » / « ? » Whisper forgot at the end

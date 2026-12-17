@@ -1,6 +1,6 @@
 {
-  "version": "0.20.22",
-  "fr": "Écriture IA : l'IA n'ajoute plus de phrases que vous n'avez pas dictées (« J'espère que vous allez bien », « N'hésitez pas à me contacter », « Je vous remercie pour votre courriel »…) ; consignes plus strictes et filtre automatique.",
-  "en": "AI writing: the AI no longer adds sentences you did not dictate (\"I hope you are well\", \"Feel free to reach out\", \"Thank you for your email\"…); stricter rules and an automatic filter.",
+  "version": "0.20.23",
+  "fr": "Nouveau réglage (Réglages) : dire « tiret » peut laisser un espace de chaque côté (« Prospection - le client ») au lieu de coller les mots (« Jean-Pierre »). « Trait d'union » colle toujours.",
+  "en": "New setting: saying “tiret” (French) can leave a space on each side (“Prospection - le client”) instead of joining the words. “Hyphen” always joins.",
   "required": false
 }

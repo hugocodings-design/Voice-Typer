@@ -221,8 +221,9 @@ _ARTICLES = {"fr": {"le", "un", "du", "au", "ce", "des", "les", "ces", "mon", "t
              "en": {"the", "a", "an", "this", "that"}}
 
 
-def _hyphens(text: str, lang: str) -> str:
-    """« Jean tiret Pierre » → Jean-Pierre, « porte trait d'union monnaie » → porte-monnaie, « tiret » at the start of
+def _hyphens(text: str, lang: str, dash_spaced: bool = False) -> str:
+    """« Jean tiret Pierre » → Jean-Pierre (« Prospection - le client » with `dash_spaced`, Réglages, 0.20.23:
+    « trait d'union » always joins), « porte trait d'union monnaie » → porte-monnaie, « tiret » at the start of
     a line → "- " (list), « un tiret » / « le tiret » (the word itself) is left alone. « tiret bas » is "_" (done
     before)."""
     words = _alt(_HYPHEN_WORDS[lang])
@@ -248,26 +249,28 @@ def _hyphens(text: str, lang: str) -> str:
             out.append(" -" + (" " if nxt else ""))
             last = m.end() + (nxt.end() if nxt else 0)
             continue
+        spaced = dash_spaced and not re.match(r"trait", m.group(0), re.I)
         if prev and nxt:
             out.append(before[:prev.end(1)])
-            out.append("-")
+            out.append(" - " if spaced else "-")
             last = m.end() + nxt.end()
         elif prev:     # at the end: « … tiret » → "…-"
             out.append(before[:prev.end(1)])
-            out.append("-")
+            out.append(" -" if spaced else "-")
             last = m.end()
     out.append(text[last:])
     return "".join(out)
 
 
-def apply(text: str, language: str | None) -> str:
-    """Spoken symbols → symbols, spoken addresses → addresses. language None (auto) tries French then English."""
+def apply(text: str, language: str | None, dash_spaced: bool = False) -> str:
+    """Spoken symbols → symbols, spoken addresses → addresses. language None (auto) tries French then English.
+    `dash_spaced` (config.dash_spaced): « tiret » between two words gives " - " instead of joining them."""
     if not text:
         return text
     for lang in _langs(language):
         text = _replace_symbols(text, lang)
         text = _assemble(text, lang)
-        text = _hyphens(text, lang)
+        text = _hyphens(text, lang, dash_spaced)
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"[ \t]+([,.])(?=\s|$)", r"\1", text)
     return text.strip(" \t")

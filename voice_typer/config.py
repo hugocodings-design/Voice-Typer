@@ -53,6 +53,7 @@ class Config:
     all_cores: bool = True          # use about one thread per physical core (CTranslate2 defaults to 4)
     dictation_audio: str = "off"    # the PC's other sounds while dictating: "off" | "mute" | "pause" (media.py)
     numbers_as_digits: bool = True  # "vingt-cinq" → "25", "trois virgule cinq pour cent" → "3,5 %" — numerals.py
+    dash_spaced: bool = False       # « tiret » between two words: " - " (True) or joined "mot-mot" — symbols.py
     end_punctuation: bool = True    # close the last sentence ("." / "?") when Whisper forgot — punctuation.py
     remove_fillers: bool = True     # drop "euh", "hum", "um" and repeated words ("le le") — cleanup.py
     rewrite_hotkey: str = ""        # rewrite the selected text with a preset ("" = off)

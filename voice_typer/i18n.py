@@ -779,6 +779,8 @@ STRINGS["fr"].update({
     "set_close_quit": "Quitter complètement Voice Typer",
     "set_close_ask": "Me demander",
     "set_remove_fillers": "Retirer les hésitations (euh, hum…) et les mots répétés",
+    "set_dash_spaced": "Dire « tiret » laisse un espace de chaque côté (« Prospection - le client ») au lieu de "
+                       "coller les mots (« Jean-Pierre »). « Trait d'union » colle toujours.",
     "set_end_punctuation": "Toujours terminer la phrase par un point (ou « ? » pour une question)",
     "set_numbers_digits": "Écrire les nombres en chiffres (« vingt-cinq » → 25, « dix pour cent » → 10 %)",
     "set_mic_button": "Bouton micro flottant (clic = dicter, clic droit = menu)",
@@ -891,6 +893,8 @@ STRINGS["en"].update({
     "set_close_quit": "Quit Voice Typer completely",
     "set_close_ask": "Ask me",
     "set_remove_fillers": "Remove hesitations (um, uh…) and repeated words",
+    "set_dash_spaced": "Saying “tiret” (French) leaves a space on each side (“Prospection - le client”) instead of "
+                       "joining the words (“Jean-Pierre”). “Hyphen” always joins.",
     "set_end_punctuation": "Always end the sentence with a period (or \"?\" for a question)",
     "set_numbers_digits": "Write numbers as digits (\"twenty-five\" → 25, \"ten percent\" → 10%)",
     "set_mic_button": "Floating mic button (click = dictate, right-click = menu)",

@@ -115,3 +115,14 @@ def test_hyphen_en_and_auto():
     assert symbols.apply("a well hyphen known fact", "en") == "a well-known fact"
     assert symbols.apply("the hyphen is long", "en") == "the hyphen is long"
     assert symbols.apply("Jean tiret Pierre", None) == "Jean-Pierre"
+
+
+# ---- 0.20.23: Réglages « tiret » with spaces ---------------------------------------------------------------------
+def test_dash_spaced_setting():
+    said = "Prospection tiret le client a suspendu récemment."
+    assert symbols.apply(said, "fr") == "Prospection-le client a suspendu récemment."
+    assert symbols.apply(said, "fr", dash_spaced=True) == "Prospection - le client a suspendu récemment."
+    assert symbols.apply("Prospection-tiret-le client", "fr", True) == "Prospection - le client"
+    assert symbols.apply("porte trait d'union monnaie", "fr", True) == "porte-monnaie"     # always joined
+    assert symbols.apply("marie tiret eve a commercial gmail point com", "fr", True) == "marie-eve@gmail.com"
+    assert symbols.apply("tiret pain", "fr", True) == "- pain"
