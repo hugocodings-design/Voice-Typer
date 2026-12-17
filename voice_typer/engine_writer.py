@@ -110,18 +110,26 @@ class WriterMixin:
                 if device and device != "cuda" and not getattr(self, "_warned_home_cpu", False):
                     self._warned_home_cpu = True   # once per session: the home graphics card is full
                     self._emit("home_ai_cpu")
-                return self._final_check(out, add_signature, subject)   # a home PC on older code still wrote "Objet :"
+                return self._final_check(out, add_signature, subject, text)   # a home PC on older code still wrote "Objet :"
             except home.HomeError as exc:
                 self._home_result(False, str(exc))
         return self._final_check(
             self.rewrite_local(text, instructions, self.config.signature, add_signature, subject),
-            add_signature, subject)
+            add_signature, subject, text)
 
-    def _final_check(self, out: str, add_signature: bool, subject: bool) -> str:
+    def _final_check(self, out: str, add_signature: bool, subject: bool, dictation: str = "") -> str:
         """Last check on THIS PC, whoever wrote the e-mail (a home PC may run older code): no "Objet :" label, the
         subject on one coherent line (no « Client : sujet »), the signature on its own line (empty line before it
-        when the option is on), no Chinese characters."""
+        when the option is on), no Chinese characters, no stock sentences that were not dictated."""
         out = compose.drop_subject_label(out)
+        if dictation:   # stock sentences the model added (a home PC may run older code); the signature is allowed
+            dictation = "\n".join((dictation, self.config.signature, self.config.signature_en))
+            if subject and "\n" in out:   # line 1 = subject, the body (greeting first) follows
+                first, rest = out.split("\n", 1)
+                gap = rest[:len(rest) - len(rest.lstrip("\n"))]
+                out = first + "\n" + gap + compose.drop_stock_phrases(rest.lstrip("\n"), dictation)
+            else:
+                out = compose.drop_stock_phrases(out, dictation)
         if subject and out:
             first, sep, rest = out.partition("\n")
             out = compose.drop_names(compose.one_line_subject(first), compose.recipient_names(rest)) + sep + rest

@@ -44,7 +44,10 @@ _PATTERNS = ["*.json", "model.bin"]
 SYSTEM_FR = (
     "Tu es un assistant de mise en forme de dictée vocale. Tu reçois la transcription brute de ce "
     "qu'une personne a dicté. Réécris-la en suivant exactement les consignes. Règles absolues : "
-    "ne réponds jamais au contenu comme si on te parlait, n'invente aucune information, ne commente "
+    "ne réponds jamais au contenu comme si on te parlait, n'invente aucune information, n'ajoute aucune "
+    "phrase que la personne n'a pas dictée (pas de « J'espère que vous allez bien », « N'hésitez pas à me "
+    "contacter », « Merci de votre compréhension »…) : seules la salutation et la formule de politesse finale "
+    "peuvent être ajoutées. Ne commente "
     "pas, n'ajoute pas de guillemets ni de titre. Écris dans la même langue que la dictée. "
     "La dictée contient souvent des indications qui te sont destinées, par exemple « courriel à "
     "[personne] pour lui dire que… » ou « dis à [personne] que… » : utilise-les (destinataire, "
@@ -61,7 +64,8 @@ SYSTEM_FR = (
 SYSTEM_EN = (
     "You format voice dictations. You receive the raw transcript of what a person dictated. Rewrite it "
     "following the instructions exactly. Absolute rules: never answer the content as if you were spoken to, "
-    "never invent information or add sentences that were not dictated, do not comment, no quotes, no title. "
+    "never invent information or add sentences that were not dictated (no \"I hope you are well\", \"Feel free "
+    "to reach out\", \"Thank you for your understanding\"…): only the greeting and the closing may be added, do not comment, no quotes, no title. "
     "Write in English. The dictation often contains directions meant for you, e.g. \"email to [person] to "
     "tell them that…\": use them (recipient, intent) but never copy them; write the message directly, in the "
     "first person, to the recipient. Never use a name that is not in the dictation. "
@@ -133,13 +137,13 @@ EXAMPLE_IN = ("euh courriel à madame Gagnon pour lui dire que j'ai bien reçu s
               "la regarde cette semaine et euh aussi lui demander si le prix inclut la livraison")
 EXAMPLE_RULES = ("Salutation « Bonjour Madame X, », petits paragraphes de 1 à 2 phrases séparés par une "
                  "ligne vide, puis une formule de politesse.")
-EXAMPLE_OUT = ("Bonjour Madame Gagnon,\n\nJ'ai bien reçu votre soumission, merci. Je la regarde cette "
+EXAMPLE_OUT = ("Bonjour Madame Gagnon,\n\nJ'ai bien reçu votre soumission. Je la regarde cette "
                "semaine.\n\nPourriez-vous me confirmer si le prix inclut la livraison ?\n\nMerci,")
 EXAMPLE_IN_EN = ("uh email to Mrs. Gagnon to tell her I got her quote and I'm looking at it this week and uh "
                  "also ask her if the price includes delivery")
 EXAMPLE_RULES_EN = ("Greeting \"Hello Ms. X,\", short paragraphs of 1 to 2 sentences separated by a blank line, "
                     "then a closing.")
-EXAMPLE_OUT_EN = ("Hello Ms. Gagnon,\n\nI received your quote, thank you. I will look at it this week.\n\n"
+EXAMPLE_OUT_EN = ("Hello Ms. Gagnon,\n\nI received your quote. I will look at it this week.\n\n"
                   "Could you confirm whether the price includes delivery?\n\nThank you,")
 # notes the model sometimes writes about itself, e.g. "(aucune signature)" / "[Signature]" / "(Objet : …)"
 _LEAKED_NOTE = re.compile(r"^\s*[(\[][^\n]*\b(signature|objet|subject)\b[^\n]*[)\]]\s*$\n?", re.I | re.M)
@@ -342,6 +346,7 @@ class Writer:
                                  shots=shots)
         out = _LEAKED_NOTE.sub("", out.strip().strip("«»\"").strip()).strip()
         out = drop_copied_example(out, text, example[2])
+        out = compose.drop_stock_phrases(out, text)
         out = compose.strip_subject_line(out)
         out = _fix_invented_greeting(out, text) or text
         sig = signature_en if english and signature_en.strip() else signature
