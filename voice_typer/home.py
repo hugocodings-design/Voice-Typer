@@ -115,6 +115,16 @@ class HomeClient:
         except ValueError as exc:
             raise HomeError("bad_answer") from exc
 
+    def subject(self, body: str, dictation: str, english: bool, writing_model: str | None = None) -> str:
+        """Only the subject of an e-mail written by code (« Garder mes phrases exactes », 0.20.23). Home Connections
+        ≥ 1.7; an older one answers 404 → HomeError("bad_answer") and the laptop writes it itself."""
+        payload = {"writing_model": writing_model or None, "body": body, "dictation": dictation, "english": english}
+        out = self._request("/v1/subject", json.dumps(payload).encode("utf-8"), CONNECT_TIMEOUT + 30,
+                            {"Content-Type": "application/json"})
+        if not isinstance(out.get("subject"), str):
+            raise HomeError("bad_answer")
+        return out["subject"]
+
     def ping(self) -> dict:
         return self._request("/v1/ping", None, CONNECT_TIMEOUT + 4)
 

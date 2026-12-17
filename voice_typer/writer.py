@@ -215,9 +215,9 @@ def default_presets(ui: str) -> list[dict]:
     lang = "fr" if ui == "fr" else "en"
     email = [
         {"id": "email", "name": email_name(lang, False), "hotkey": "f2", "instructions": EMAIL_INSTRUCTIONS[lang],
-         "add_signature": True, "subject": False},
+         "add_signature": True, "subject": False, "faithful": True},
         {"id": "email_subject", "name": email_name(lang, True), "hotkey": "f3",
-         "instructions": EMAIL_INSTRUCTIONS[lang], "add_signature": True, "subject": True},
+         "instructions": EMAIL_INSTRUCTIONS[lang], "add_signature": True, "subject": True, "faithful": True},
     ]
     if lang == "en":
         return email + [

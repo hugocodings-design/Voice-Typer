@@ -1,6 +1,6 @@
 {
   "version": "0.20.23",
-  "fr": "Nouveau réglage (Réglages) : dire « tiret » peut laisser un espace de chaque côté (« Prospection - le client ») au lieu de coller les mots (« Jean-Pierre »). « Trait d'union » colle toujours.",
-  "en": "New setting: saying “tiret” (French) can leave a space on each side (“Prospection - le client”) instead of joining the words. “Hyphen” always joins.",
+  "fr": "Courriels : nouvel interrupteur « Garder mes phrases exactes », activé pour Courriel et Courriel avec objet. Vos phrases restent mot pour mot : Voice Typer ajoute seulement la salutation, les paragraphes, la formule de politesse et la signature, instantanément. L'IA n'écrit plus que l'objet. Nouveau réglage : dire « tiret » peut laisser un espace de chaque côté (« Prospection - le client ») au lieu de coller les mots (« Jean-Pierre »). « Trait d'union » colle toujours.",
+  "en": "E-mails: new switch “Keep my exact sentences”, on for E-mail and E-mail with subject. Your sentences stay word for word: Voice Typer only adds the greeting, paragraphs, closing and signature, instantly. The AI now writes only the subject. New setting: saying “tiret” (French) can leave a space on each side (“Prospection - le client”) instead of joining the words. “Hyphen” always joins.",
   "required": false
 }

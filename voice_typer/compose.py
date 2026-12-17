@@ -450,3 +450,45 @@ def drop_stock_phrases(out: str, source: str) -> str:
     result = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
     body = [ln for ln in result.split("\n")[1:] if ln.strip() and not ln.rstrip().endswith(",")]
     return result if body else out
+
+
+# ---- « Garder mes phrases exactes » (0.20.23): the e-mail laid out by code, the AI never touches the sentences ----
+_GREET_WORD = r"(?:bonjour|bonsoir|salut|allô|hello|hi|hey|dear|good (?:morning|afternoon))\b"
+_DICTATED_GREETING = re.compile(rf"^\s*({_GREET_WORD}[^,.!?\n]{{0,40}})\s*[,.!]\s*", re.I)
+_GREETING_ALONE = re.compile(rf"^\s*({_GREET_WORD})\s*[,.!]?\s*", re.I)
+_SENTENCE = re.compile(r"(?<=[.!?…])\s+(?=\S)")
+
+
+def _cap(s: str) -> str:
+    return s[:1].upper() + s[1:] if s else s
+
+
+def format_email(text: str, language: str = "fr") -> str:
+    """The dictation as an e-mail, word for word: greeting on its own line (the dictated one, else « Bonjour, »),
+    paragraphs of 1 to 2 sentences (line breaks said with « à la ligne » are kept), the dictated closing on its own
+    line, else « Merci, ». Nothing is rephrased, added in the body or removed."""
+    english = language == "en"
+    text = text.strip()
+    if not text:
+        return text
+    greeting = "Hello," if english else "Bonjour,"
+    m = _DICTATED_GREETING.match(text)
+    if not m or len(m.group(1).split()) > 4:     # « Bonjour je voulais… »: only the word is the greeting
+        m = _GREETING_ALONE.match(text)
+    if m:
+        greeting = _cap(m.group(1).strip()) + ","
+        text = text[m.end():].strip()
+    blocks = [b.strip() for b in re.split(r"\n\s*\n|\n", text) if b.strip()]
+    sentences_by_block = [[s.strip() for s in _SENTENCE.split(b) if s.strip()] for b in blocks]
+    closing = ""
+    if sentences_by_block and sentences_by_block[-1] and is_closing_line(sentences_by_block[-1][-1]):
+        closing = sentences_by_block[-1].pop()
+        closing = re.sub(r"\s*\.$", ",", closing)
+        if not sentences_by_block[-1]:
+            sentences_by_block.pop()
+    paragraphs = []
+    for sentences in sentences_by_block:
+        for i in range(0, len(sentences), 2):
+            paragraphs.append(_cap(" ".join(sentences[i:i + 2])))
+    closing = _cap(closing) or ("Thank you," if english else "Merci,")
+    return "\n\n".join([greeting, *paragraphs, closing])

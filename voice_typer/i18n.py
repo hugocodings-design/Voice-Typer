@@ -342,6 +342,8 @@ STRINGS["fr"].update({
     "wr_new": "Nouveau", "wr_duplicate": "Dupliquer", "wr_new_name": "Nouveau préréglage",
     "wr_copy_suffix": "(copie)",
     "wr_name": "Nom", "wr_hotkey": "Raccourci", "wr_remove_key": "Retirer",
+    "wr_faithful": "Garder mes phrases exactes : salutation, paragraphes, formule de politesse et signature ajoutés "
+                   "sans que l'IA réécrive (instantané ; l'IA écrit seulement l'objet, et les consignes ne servent pas)",
     "wr_uppercase": "Tout écrire en MAJUSCULES (sans consignes : instantané, sans l'IA)",
     "wr_instructions": "Consignes pour l'IA",
     "wr_instructions_hint": "Décrivez le résultat voulu (ton, salutation, paragraphes…). La signature et l'objet se "
@@ -429,6 +431,8 @@ STRINGS["en"].update({
     "wr_col_name": "Preset", "wr_col_key": "Shortcut",
     "wr_new": "New", "wr_duplicate": "Duplicate", "wr_new_name": "New preset", "wr_copy_suffix": "(copy)",
     "wr_name": "Name", "wr_hotkey": "Shortcut", "wr_remove_key": "Remove",
+    "wr_faithful": "Keep my exact sentences: greeting, paragraphs, closing and signature added without the AI "
+                   "rewriting anything (instant; the AI only writes the subject, the instructions are not used)",
     "wr_uppercase": "Write everything in CAPITALS (no instructions: instant, no AI)",
     "wr_instructions": "Instructions for the AI",
     "wr_instructions_hint": "Describe the result you want (tone, greeting, paragraphs…). The signature and the "

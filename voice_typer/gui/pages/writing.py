@@ -151,6 +151,9 @@ class WritingPage:
                         variable=self.preset_sig_var).pack(anchor="w", pady=(2, 0))
         ttk.Checkbutton(ed, text=self.t("wr_subject"), style="Switch.TCheckbutton",
                         variable=self.preset_subj_var).pack(anchor="w", pady=(6, 0))
+        self.preset_faithful_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(ed, text=self.t("wr_faithful"), style="Switch.TCheckbutton",
+                        variable=self.preset_faithful_var).pack(anchor="w", pady=(6, 0))
         self.preset_upper_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(ed, text=self.t("wr_uppercase"), style="Switch.TCheckbutton",
                         variable=self.preset_upper_var).pack(anchor="w", pady=(6, 8))
@@ -414,6 +417,7 @@ class WritingPage:
         self.preset_sig_var.set(add_signature)
         self.preset_subj_var.set(subject)
         self.preset_upper_var.set(bool(p.get("uppercase")))
+        self.preset_faithful_var.set(bool(p.get("faithful")))
         self._keycaps(self.preset_key_row, p.get("hotkey", "")).pack(side="left")
         ttk.Button(self.preset_key_row, text=self.t("change"),
                    command=lambda: self._record_hotkey(f"preset:{p['id']}")).pack(side="left", padx=(12, 0))
@@ -430,6 +434,7 @@ class WritingPage:
             p["add_signature"] = bool(self.preset_sig_var.get())
             p["subject"] = bool(self.preset_subj_var.get())
             p["uppercase"] = bool(self.preset_upper_var.get())
+            p["faithful"] = bool(self.preset_faithful_var.get())
 
     def _preset_expand(self) -> None:
         """The instructions in a large, resizable window (synced back into the editor on « Valider »)."""

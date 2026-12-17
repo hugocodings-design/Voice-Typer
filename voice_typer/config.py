@@ -73,7 +73,7 @@ class Config:
     auto_update: bool = True        # check the releases repository for a newer version
     skipped_update: str = ""        # version the user chose to skip
     sample_rate: int = 16_000
-    settings_version: int = 5
+    settings_version: int = 6
 
     @classmethod
     def load(cls) -> "Config":
@@ -115,7 +115,12 @@ class Config:
             cfg.presets.append(upper)
         if known.get("settings_version", 1) < 5 and cfg.presets:
             cfg.presets, cfg.app_presets = migrate_email_presets(cfg.presets, cfg.app_presets, cfg.ui_language)
-        cfg.settings_version = 5
+        if known.get("settings_version", 1) < 6 and cfg.presets:
+            # 0.20.23: the AI kept changing what was said — the e-mail presets keep the exact sentences
+            for p in cfg.presets:
+                if p.get("id") in ("email", "email_subject") and "faithful" not in p:
+                    p["faithful"] = True
+        cfg.settings_version = 6
         # French and English only (models are multilingual or French / English specialists).
         cfg.favorite_languages = ["fr", "en"]
         if cfg.language not in (None, "fr", "en"):
