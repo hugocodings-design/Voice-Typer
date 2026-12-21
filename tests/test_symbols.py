@@ -126,3 +126,31 @@ def test_dash_spaced_setting():
     assert symbols.apply("porte trait d'union monnaie", "fr", True) == "porte-monnaie"     # always joined
     assert symbols.apply("marie tiret eve a commercial gmail point com", "fr", True) == "marie-eve@gmail.com"
     assert symbols.apply("tiret pain", "fr", True) == "- pain"
+
+
+# ---- 0.20.24: Whisper writes the dash itself, glued ------------------------------------------------------------
+def test_dash_spaced_when_whisper_types_the_dash():
+    assert symbols.apply("Prospection-le client a suspendu récemment.", "fr", True) == \
+        "Prospection - le client a suspendu récemment."
+    assert symbols.apply("Suivi-l'appel est prévu.", "fr", True) == "Suivi - l'appel est prévu."
+    assert symbols.apply("Prospection-le client", None, True) == "Prospection - le client"
+    # real French hyphens stay
+    for kept in ("Dis-le moi.", "Prends-la avec toi.", "Jean-Pierre arrive.", "Est-ce que tu viens?",
+                 "Fais-le maintenant.", "peut-être le client", "Donne-les à Marie."):
+        assert symbols.apply(kept, "fr", True) == kept
+    # switch off: nothing changes
+    assert symbols.apply("Prospection-le client", "fr") == "Prospection-le client"
+
+
+def test_settings_v7_turns_dash_spaced_on(tmp_path, monkeypatch):
+    import json
+
+    from voice_typer import config
+
+    f = tmp_path / "settings.json"
+    f.write_text(json.dumps({"settings_version": 6, "dash_spaced": False}), encoding="utf-8")
+    monkeypatch.setattr(config, "SETTINGS_FILE", f)
+    cfg = config.Config.load()
+    assert cfg.dash_spaced is True and cfg.settings_version == 7
+    f.write_text(json.dumps({"settings_version": 7, "dash_spaced": False}), encoding="utf-8")
+    assert config.Config.load().dash_spaced is False      # chosen after the move: kept

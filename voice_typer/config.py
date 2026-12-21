@@ -53,7 +53,7 @@ class Config:
     all_cores: bool = True          # use about one thread per physical core (CTranslate2 defaults to 4)
     dictation_audio: str = "off"    # the PC's other sounds while dictating: "off" | "mute" | "pause" (media.py)
     numbers_as_digits: bool = True  # "vingt-cinq" → "25", "trois virgule cinq pour cent" → "3,5 %" — numerals.py
-    dash_spaced: bool = False       # « tiret » between two words: " - " (True) or joined "mot-mot" — symbols.py
+    dash_spaced: bool = True        # « tiret » between two words: " - " (True) or joined "mot-mot" — symbols.py
     end_punctuation: bool = True    # close the last sentence ("." / "?") when Whisper forgot — punctuation.py
     remove_fillers: bool = True     # drop "euh", "hum", "um" and repeated words ("le le") — cleanup.py
     rewrite_hotkey: str = ""        # rewrite the selected text with a preset ("" = off)
@@ -73,7 +73,7 @@ class Config:
     auto_update: bool = True        # check the releases repository for a newer version
     skipped_update: str = ""        # version the user chose to skip
     sample_rate: int = 16_000
-    settings_version: int = 6
+    settings_version: int = 7
 
     @classmethod
     def load(cls) -> "Config":
@@ -120,7 +120,10 @@ class Config:
             for p in cfg.presets:
                 if p.get("id") in ("email", "email_subject") and "faithful" not in p:
                     p["faithful"] = True
-        cfg.settings_version = 6
+        if known.get("settings_version", 1) < 7:
+            # 0.20.24: the user asked for « mot - mot »; the switch was off by default and went unnoticed
+            cfg.dash_spaced = True
+        cfg.settings_version = 7
         # French and English only (models are multilingual or French / English specialists).
         cfg.favorite_languages = ["fr", "en"]
         if cfg.language not in (None, "fr", "en"):

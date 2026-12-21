@@ -262,6 +262,29 @@ def _hyphens(text: str, lang: str, dash_spaced: bool = False) -> str:
     return "".join(out)
 
 
+# Whisper sometimes writes the dash itself, glued: « prospection tiret le client » → "Prospection-le client", so we
+# never see « tiret ». A French hyphen never joins a word to a determiner followed by a noun (« dis-le », « prends-la »
+# are followed by a pronoun, a preposition or nothing), so with `dash_spaced` that one becomes " - " (0.20.24).
+_DETERMINERS = ("le", "la", "les", "l'", "l’", "un", "une", "des", "du", "mon", "ma", "mes", "ton", "ta", "tes",
+                "son", "sa", "ses", "notre", "nos", "votre", "vos", "leur", "leurs", "ce", "cet", "cette", "ces")
+_NOT_A_NOUN = {"moi", "toi", "lui", "leur", "nous", "vous", "y", "en", "à", "a", "au", "aux", "avec", "pour",
+               "de", "dans", "sur", "sous", "par", "chez", "et", "ou", "mais", "donc", "ici", "là", "maintenant",
+               "demain", "aujourd'hui", "vite", "bien", "encore", "aussi", "ensemble", "tout", "toujours", "plus",
+               "pas", "ne", "svp", "s'il"}
+_GLUED_DASH = re.compile(
+    r"(?<=[A-Za-zÀ-ÿ]{3})[-‐](" + "|".join(re.escape(d) for d in sorted(_DETERMINERS, key=len, reverse=True))
+    + r")(?:(?<=['’])|[ \t]+)([A-Za-zÀ-ÿ'’]+)", re.I)
+
+
+def _space_glued_dash(text: str) -> str:
+    def fix(m):
+        if m.group(2).lower() in _NOT_A_NOUN or m.group(2).lower().startswith("qu"):   # « est-ce que »
+            return m.group(0)
+        sep = "" if m.group(1)[-1] in "'’" else " "
+        return f" - {m.group(1)}{sep}{m.group(2)}"
+    return _GLUED_DASH.sub(fix, text)
+
+
 def apply(text: str, language: str | None, dash_spaced: bool = False) -> str:
     """Spoken symbols → symbols, spoken addresses → addresses. language None (auto) tries French then English.
     `dash_spaced` (config.dash_spaced): « tiret » between two words gives " - " instead of joining them."""
@@ -271,6 +294,8 @@ def apply(text: str, language: str | None, dash_spaced: bool = False) -> str:
         text = _replace_symbols(text, lang)
         text = _assemble(text, lang)
         text = _hyphens(text, lang, dash_spaced)
+        if dash_spaced and lang == "fr":
+            text = _space_glued_dash(text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"[ \t]+([,.])(?=\s|$)", r"\1", text)
     return text.strip(" \t")
