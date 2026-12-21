@@ -282,7 +282,41 @@ def _space_glued_dash(text: str) -> str:
             return m.group(0)
         sep = "" if m.group(1)[-1] in "'’" else " "
         return f" - {m.group(1)}{sep}{m.group(2)}"
-    return _GLUED_DASH.sub(fix, text)
+    return _real_hyphen_or_space(_GLUED_DASH.sub(fix, text))
+
+
+# 0.20.25: Whisper glues it before any word too: « Prospection-aller de l'avant ». A dash typed by Whisper between two
+# ordinary words is spaced unless it looks like a real French hyphen: a pronoun / particle after it (« dis-moi »,
+# « celui-ci », « peut-être »), a compound's usual first part (« compte-rendu », « après-midi », « porte-parole »),
+# a short first part (« est-ce », « mi-temps »), a learned prefix ending in -o (« socio-économique »), a proper noun
+# (« Jean-Pierre ») or a number (« vingt-deux »).
+_HYPHEN_AFTER = {"moi", "toi", "lui", "leur", "nous", "vous", "le", "la", "les", "y", "en", "on", "il", "elle",
+                 "ils", "elles", "je", "tu", "ce", "ci", "là", "même", "mêmes", "être", "bas", "dessus", "dessous",
+                 "delà", "dedans", "dehors", "devant", "derrière", "clé", "clés", "cadre", "cadres", "cadeau",
+                 "cadeaux", "type", "types", "up", "in", "out", "on", "off", "back", "end", "mail", "mails"}
+_HYPHEN_BEFORE = {
+    "après", "avant", "arrière", "sous", "contre", "entre", "demi", "semi", "anti", "auto", "extra", "ultra",
+    "super", "hyper", "multi", "inter", "intra", "infra", "vice", "post", "quasi", "porte", "garde", "lave", "tire",
+    "pare", "coupe", "couvre", "sèche", "essuie", "ouvre", "presse", "casse", "chasse", "cache", "gratte", "passe",
+    "abat", "brise", "perce", "serre", "taille", "chauffe", "compte", "code", "haut", "bien", "savoir", "grand",
+    "grande", "petit", "petite", "belle", "beau", "arc", "chef", "week", "check", "follow", "plate", "chou",
+    "nord", "ouest", "libre", "self", "lieu", "pause", "point", "rendez", "celui", "celle", "ceux", "celles",
+    "peut", "quatre", "cinq", "sept", "huit", "neuf", "vingt", "trente", "quarante", "cinquante", "soixante",
+    "cent", "mille", "trois", "deux", "franco", "laisser", "hors", "faire", "état", "états", "non"}
+_WORD_DASH_WORD = re.compile(   # never inside an address: nothing glued with @ . / around it
+    r"(?<![\w'’@./-])([A-Za-zÀ-ÿ]+)[-‐]([A-Za-zÀ-ÿ]+)(?![\w'’@/-])(?!\.\w)")
+
+
+def _real_hyphen_or_space(text: str) -> str:
+    def fix(m):
+        a, b = m.group(1), m.group(2)
+        al, bl = a.lower(), b.lower()
+        all_caps = a.isupper() and b.isupper()
+        if (len(a) < 4 or bl in _HYPHEN_AFTER or al in _HYPHEN_BEFORE or al.endswith("o")
+                or (b[0].isupper() and not all_caps)):
+            return m.group(0)
+        return f"{a} - {b}"
+    return _WORD_DASH_WORD.sub(fix, text)
 
 
 def apply(text: str, language: str | None, dash_spaced: bool = False) -> str:

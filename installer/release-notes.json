@@ -1,6 +1,6 @@
 {
-  "version": "0.20.24",
-  "fr": "Tiret : « mot - mot » avec des espaces est maintenant activé (Réglages pour revenir aux mots collés). Ça marche aussi quand la reconnaissance écrit elle-même le tiret collé (« Prospection-le client » → « Prospection - le client »).",
-  "en": "Dash: “word - word” with spaces is now on (Settings to join the words again). It also works when the recognition types the dash itself, glued (“Prospection-le client” → “Prospection - le client”).",
+  "version": "0.20.25",
+  "fr": "Tiret : quand la reconnaissance colle elle-même le tiret devant n'importe quel mot (« Prospection-aller de l'avant »), Voice Typer met maintenant « Prospection - aller de l'avant ». Les vrais mots composés restent collés (peut-être, compte-rendu, Jean-Pierre, dis-moi…).",
+  "en": "Dash: when the recognition glues the dash before any word (“Prospection-aller de l'avant”), Voice Typer now writes “Prospection - aller de l'avant”. Real compound words stay joined.",
   "required": false
 }

@@ -154,3 +154,16 @@ def test_settings_v7_turns_dash_spaced_on(tmp_path, monkeypatch):
     assert cfg.dash_spaced is True and cfg.settings_version == 7
     f.write_text(json.dumps({"settings_version": 7, "dash_spaced": False}), encoding="utf-8")
     assert config.Config.load().dash_spaced is False      # chosen after the move: kept
+
+
+# ---- 0.20.25: Whisper glues the dash before any word ----------------------------------------------------------
+def test_dash_spaced_glued_before_any_word():
+    assert symbols.apply("Prospection-aller de l'avant.", "fr", True) == "Prospection - aller de l'avant."
+    assert symbols.apply("PROSPECTION-ALLER DE L'AVANT", "fr", True) == "PROSPECTION - ALLER DE L'AVANT"
+    for kept in ("Dis-moi tout.", "Celui-ci est bon.", "Peut-être demain.", "Le compte-rendu est prêt.",
+                 "Jean-Pierre arrive.", "Rendez-vous demain.", "Trente-deux cartes.", "Le week-end prochain.",
+                 "Une approche socio-économique.", "Après-midi libre.", "Pensez-vous venir?", "Allons-y.",
+                 "Le porte-parole parle.", "Le bien-être.", "Le mot-clé.", "Un e-mail.",
+                 "Écris à marie-eve@gmail.com demain.", "Va sur www.mon-site.com maintenant."):
+        assert symbols.apply(kept, "fr", True) == kept
+    assert symbols.apply("Prospection-aller de l'avant.", "fr") == "Prospection-aller de l'avant."
