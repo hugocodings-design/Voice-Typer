@@ -135,6 +135,7 @@ class CorrectMixin:
             self._emit("correct_none")
             return
         done = 0
+        self.undo.forget("typed_since")                 # an earlier dictation may no longer be where it was typed
         self.undo.suspend()
         try:
             if not captured.in_place:                   # the selection is still there: paste over it

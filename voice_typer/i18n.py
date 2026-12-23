@@ -1089,7 +1089,7 @@ STRINGS["fr"].update({
                    "dictionnaire ne changent pas. Tout reste sur votre PC. Aussi dans le menu du bouton micro flottant.",
     "cr_auto": "Corriger sans demander",
     "cr_auto_sub": "Les corrections sûres se font d'un coup, sans fenêtre. Le raccourci « Annuler la dernière dictée » "
-                   "remet le texte comme avant.",
+                   "remet le texte comme avant (ou Ctrl+Z dans les applications où il ne peut pas).",
     "cr_title": "Corrections", "cr_head": "{n} corrections proposées", "cr_head_one": "1 correction proposée",
     "cr_sub": "Décochez ce que vous refusez. Les propositions incertaines ne sont pas cochées.",
     "cr_all": "Tout cocher / décocher", "cr_apply": "Corriger ({n})", "cr_apply_one": "Corriger (1)",
@@ -1121,7 +1121,7 @@ STRINGS["en"].update({
                    "dictionary stay as they are. Everything stays on your PC. Also in the floating mic button's menu.",
     "cr_auto": "Correct without asking",
     "cr_auto_sub": "Sure corrections are made at once, with no window. The \"Undo the last dictation\" shortcut puts "
-                   "the text back.",
+                   "the text back (or Ctrl+Z in apps where it cannot).",
     "cr_title": "Corrections", "cr_head": "{n} corrections suggested", "cr_head_one": "1 correction suggested",
     "cr_sub": "Untick what you don't want. Uncertain suggestions are not ticked.",
     "cr_all": "Tick / untick all", "cr_apply": "Correct ({n})", "cr_apply_one": "Correct (1)",

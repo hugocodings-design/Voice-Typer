@@ -124,7 +124,9 @@ class Engine(engine_correct.CorrectMixin):
         self.config = SimpleNamespace(correct_hotkey="", correct_auto=auto, signature="", signature_en="", language=None,
                                       vocabulary=[], app_dictionaries=[], writing_model="m", writer_preload=True)
         self.recorder, self.busy = SimpleNamespace(is_recording=False), False
-        self.undo = SimpleNamespace(suspend=lambda: None, resume=lambda: None, record=lambda t, h: self.recorded.append(t))
+        self.forgotten = []
+        self.undo = SimpleNamespace(suspend=lambda: None, resume=lambda: None, forget=self.forgotten.append,
+                                    record=lambda t, h: self.recorded.append(t))
         self.recorded, self.events = [], []
         self._writer_lock = threading.Lock()
         self.writer = SimpleNamespace(source="m", correct=lambda s, lang: sentences)
@@ -192,6 +194,17 @@ def test_refused_text_is_copied_not_lost(field, monkeypatch):
     assert copied == ["Je vous envoie le contrat signé."]
     monkeypatch.setattr(fields, "capture", refuse)
     assert Engine([]).run() == ["correct_refused"]
+
+
+def test_a_pasted_correction_cannot_be_undone_as_a_dictation(field, monkeypatch):
+    """Undoing the dictation made before would send Backspaces over the corrected text."""
+    text, sent = "Je vous envoi le contrat signer.", []
+    monkeypatch.setattr(fields, "capture", lambda _sig: Captured(7, text, 0, len(text), False))
+    monkeypatch.setattr(engine_correct, "_user32", SimpleNamespace(GetForegroundWindow=lambda: 7))
+    monkeypatch.setattr(engine_correct, "send_text", lambda *a: sent.append(a[0]))
+    eng = Engine(["Je vous envoie le contrat signé."], auto=True)
+    assert eng.run() == ["correcting", "corrected"] and sent == ["Je vous envoie le contrat signé."]
+    assert eng.forgotten == ["typed_since"] and eng.recorded == []
 
 
 def test_home_answer_must_match(monkeypatch):
