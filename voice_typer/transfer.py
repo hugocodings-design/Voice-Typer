@@ -25,6 +25,8 @@ PORTABLE = (
     "writing_model", "presets", "signature", "signature_en", "home_enabled", "home_url", "signature_blank_line", "writer_preload", "rewrite_preset", "app_presets",
     # shortcuts
     "hotkey", "mode", "language_hotkey", "paste_last_hotkey", "undo_hotkey", "rewrite_hotkey",
+    # reading aloud
+    "read_hotkey", "read_voice_fr", "read_voice_en", "read_speed",
     # output
     "output", "trailing_space", "keep_in_clipboard", "voice_commands",
     "sounds", "dictation_audio", "remove_fillers", "end_punctuation", "numbers_as_digits", "speed_mode", "all_cores",

@@ -58,6 +58,8 @@ class WritingPage:
         r += 1
         row(r, self.t("rw_title"), self.config.rewrite_hotkey, "rewrite",
             lambda: (self.engine.set_rewrite_hotkey(""), self._build()))
+        r += 1
+        row(r, self.t("rd_key_title"), self.config.read_hotkey, "read", lambda: self._set_read_hotkey(""))
         for p in self.config.presets or []:
             r += 1
             row(r, self.t("sc_preset", name=p["name"]), p.get("hotkey", ""), f"preset:{p['id']}",

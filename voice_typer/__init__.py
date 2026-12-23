@@ -1,3 +1,3 @@
 """Voice Typer — local, offline push-to-talk dictation."""
 
-__version__ = "0.20.22"
+__version__ = "0.21.0"

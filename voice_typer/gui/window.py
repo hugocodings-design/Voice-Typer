@@ -16,6 +16,7 @@ from voice_typer.gui.pages.dictionary import DictionaryPage
 from voice_typer.gui.pages.help import HelpPage
 from voice_typer.gui.pages.home import HomePage
 from voice_typer.gui.pages.models_page import ModelsPage
+from voice_typer.gui.pages.reading import ReadingPage
 from voice_typer.gui.pages.settings import SettingsPage
 from voice_typer.gui.pages.writing import WritingPage
 from voice_typer.gui.shortcuts import ShortcutRecorder
@@ -29,7 +30,7 @@ from voice_typer.tray import Tray
 
 
 class Window(HomePage, DictionaryPage, ModelsPage, SettingsPage, WritingPage,
-             HelpPage, ShortcutRecorder, WelcomeWizard, UpdatesMixin):
+             ReadingPage, HelpPage, ShortcutRecorder, WelcomeWizard, UpdatesMixin):
     def __init__(self, engine: Engine):
         self.engine = engine
         self.config = engine.config
@@ -62,7 +63,7 @@ class Window(HomePage, DictionaryPage, ModelsPage, SettingsPage, WritingPage,
         self.root.minsize(900, 640)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.fonts = ui_theme.Fonts(self.root)
-        self.overlay = Overlay(self.root, lambda: self.engine.recorder.level)
+        self.overlay = Overlay(self.root, lambda: max(self.engine.recorder.level, self.engine.reader.level))
         self.mic_button = MicButton(self)
         self.mic_button.sync()
         self.tray = Tray(self._tray_menu)
@@ -326,6 +327,8 @@ class Window(HomePage, DictionaryPage, ModelsPage, SettingsPage, WritingPage,
         return languages.short(self.config.language)
 
     def _handle(self, kind: str, payload) -> None:
+        if self._handle_reading(kind, payload):
+            return
         if kind == "model_loading":
             key = "status_loading" if models.is_downloaded(payload) else "status_downloading"
             self._set_status(key, "busy", busy=True, name=self._label_for(payload))

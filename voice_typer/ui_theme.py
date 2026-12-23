@@ -40,7 +40,7 @@ def _load_theme(root: tk.Tk) -> None:
 
 
 ICONS = {  # Segoe Fluent Icons / Segoe MDL2 Assets code points
-    "writing": "", "help": "",
+    "reading": "\ue767", "writing": "", "help": "",
     "home": "", "dictionary": "", "language": "", "models": "",
     "settings": "", "mic": "", "keyboard": "", "star": "",
     "star_filled": "", "gpu": "", "check": "", "add": "", "delete": "",

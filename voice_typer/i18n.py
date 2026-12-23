@@ -990,6 +990,63 @@ STRINGS["en"].update({
 })
 
 
+# ---- reading the selected text aloud (reader.py)
+STRINGS["fr"].update({
+    "nav_reading": "Lecture", "title_reading": "Lecture à voix haute",
+    "sub_reading": "Sélectionnez un texte, appuyez sur le raccourci : Voice Typer vous le lit. Tout reste sur votre PC.",
+    "rd_key_title": "Lire le texte sélectionné",
+    "rd_key_sub": "Surlignez du texte dans n'importe quelle application (courriel, page web, PDF…), puis appuyez sur ce "
+                  "raccourci. Appuyez de nouveau pour arrêter. Aussi dans le menu du bouton micro flottant (clic droit).",
+    "rd_voice_title": "Voix",
+    "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. Les voix "
+                    "naturelles partagent un seul téléchargement ; les voix légères démarrent plus vite.",
+    "rd_voice_fr": "Textes en français", "rd_voice_en": "Textes en anglais",
+    "rd_woman": "femme", "rd_man": "homme", "rd_british": "britannique", "rd_american": "américaine",
+    "rd_natural": "naturelle", "rd_light": "légère", "rd_ready": "prête", "rd_size": "{mb} Mo",
+    "rd_download": "Télécharger", "rd_listen": "Écouter / arrêter",
+    "rd_downloading": "Téléchargement… {done} / {mb} Mo",
+    "rd_not_installed": "À télécharger une seule fois ({mb} Mo), ensuite tout fonctionne sans Internet.",
+    "rd_speed_title": "Vitesse de lecture", "rd_slow": "Lente", "rd_fast": "Rapide",
+    "rd_error_title": "Voix", "rd_download_error": "Le téléchargement de la voix a échoué.\n\n{err}",
+    "rd_help_key": "Lire le texte sélectionné à voix haute (de nouveau : arrêter)",
+    "rec_target_read": "lire la sélection",
+    "overlay_reading": "Lecture", "overlay_reading_soon": "Préparation de la voix…",
+    "read_empty": "Aucun texte sélectionné : surlignez d'abord le texte à lire.",
+    "read_empty_short": "Sélectionnez d'abord du texte",
+    "read_no_voice": "Aucune voix installée : téléchargez-en une sur la page Lecture.",
+    "read_no_voice_short": "Téléchargez une voix (page Lecture)",
+    "read_error": "La lecture a échoué : {err}", "read_error_short": "La lecture a échoué",
+    "mb_read": "Lire le texte sélectionné", "mb_read_stop": "Arrêter la lecture",
+})
+STRINGS["en"].update({
+    "nav_reading": "Read aloud", "title_reading": "Read aloud",
+    "sub_reading": "Select some text, press the shortcut: Voice Typer reads it to you. Everything stays on your PC.",
+    "rd_key_title": "Read the selected text",
+    "rd_key_sub": "Highlight text in any app (e-mail, web page, PDF…), then press this shortcut. Press it again to "
+                  "stop. Also in the floating mic button's menu (right-click).",
+    "rd_voice_title": "Voices",
+    "rd_voice_sub": "One voice per language: Voice Typer recognizes the text's language and picks the right one. "
+                    "Natural voices share a single download; light voices start faster.",
+    "rd_voice_fr": "French texts", "rd_voice_en": "English texts",
+    "rd_woman": "woman", "rd_man": "man", "rd_british": "British", "rd_american": "American",
+    "rd_natural": "natural", "rd_light": "light", "rd_ready": "ready", "rd_size": "{mb} MB",
+    "rd_download": "Download", "rd_listen": "Listen / stop",
+    "rd_downloading": "Downloading… {done} / {mb} MB",
+    "rd_not_installed": "Downloaded once ({mb} MB), then everything works without Internet.",
+    "rd_speed_title": "Reading speed", "rd_slow": "Slow", "rd_fast": "Fast",
+    "rd_error_title": "Voice", "rd_download_error": "The voice could not be downloaded.\n\n{err}",
+    "rd_help_key": "Read the selected text aloud (again: stop)",
+    "rec_target_read": "read the selection",
+    "overlay_reading": "Reading", "overlay_reading_soon": "Preparing the voice…",
+    "read_empty": "No text selected: highlight the text to read first.",
+    "read_empty_short": "Select some text first",
+    "read_no_voice": "No voice installed: download one on the Read aloud page.",
+    "read_no_voice_short": "Download a voice (Read aloud page)",
+    "read_error": "Reading failed: {err}", "read_error_short": "Reading failed",
+    "mb_read": "Read the selected text", "mb_read_stop": "Stop reading",
+})
+
+
 def tr(lang: str, key: str, **kwargs) -> str:
     text = STRINGS.get(lang, STRINGS["en"]).get(key) or STRINGS["en"].get(key, key)
     return text.format(**kwargs) if kwargs else text

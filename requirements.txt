@@ -10,5 +10,7 @@ nvidia-cublas-cu12>=12.4,<13; sys_platform == "win32"
 tokenizers>=0.15
 ctranslate2>=4.4
 huggingface-hub>=0.23
+# Reading aloud. NOT 2.x: it dropped the built-in French pronunciation (words skipped, Piper voices silent)
+sherpa-onnx==1.12.40
 # Update signatures (ed25519) and encrypted power sharing (TLS certificate)
 cryptography>=42
