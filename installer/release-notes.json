@@ -1,6 +1,6 @@
 {
-  "version": "0.20.25",
-  "fr": "Tiret : quand la reconnaissance colle elle-même le tiret devant n'importe quel mot (« Prospection-aller de l'avant »), Voice Typer met maintenant « Prospection - aller de l'avant ». Les vrais mots composés restent collés (peut-être, compte-rendu, Jean-Pierre, dis-moi…).",
-  "en": "Dash: when the recognition glues the dash before any word (“Prospection-aller de l'avant”), Voice Typer now writes “Prospection - aller de l'avant”. Real compound words stay joined.",
+  "version": "0.21.0",
+  "fr": "Nouveau : Voice Typer lit vos textes à voix haute. Sélectionnez un texte dans n'importe quelle application et appuyez sur votre raccourci (de nouveau pour arrêter). Page « Lecture » : choisissez la voix, la vitesse et le raccourci. Tout reste sur votre PC.",
+  "en": "New: Voice Typer reads your texts aloud. Select text in any app and press your shortcut (again to stop). \"Read aloud\" page: choose the voice, the speed and the shortcut. Everything stays on your PC.",
   "required": false
 }

@@ -15,6 +15,7 @@ from voice_typer import cleanup, commands, dictionary, home, media, models, nume
 from voice_typer.config import Config
 from voice_typer.engine_home import HomeMixin
 from voice_typer.engine_hotkeys import HotkeysMixin
+from voice_typer.engine_reader import ReaderMixin
 from voice_typer.engine_writer import WriterMixin
 from voice_typer.hotkey import Hotkey
 from voice_typer.output import beep, send_text
@@ -27,7 +28,7 @@ MAX_SECONDS = 300     # safety stop in toggle mode
 AUTO_HOLD_S = 0.4     # "auto" mode: held at least this long = push-to-talk, shorter tap = toggle
 
 
-class Engine(WriterMixin, HotkeysMixin, HomeMixin):
+class Engine(WriterMixin, HotkeysMixin, HomeMixin, ReaderMixin):
     def __init__(self, config: Config):
         self.config = config
         config.ensure_presets()
@@ -62,6 +63,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
                 self.rewrite_hotkey = Hotkey(config.rewrite_hotkey, self.rewrite_selection, lambda: None)
             except Exception:  # noqa: BLE001
                 self.rewrite_hotkey = None
+        self._reader_init()                # reads the selected text aloud (engine_reader.py)
         # AI writing presets: one global shortcut per preset (dictate, then rewrite)
         self.preset_hotkeys: dict[str, Hotkey] = {}
         self._hotkeys_running = False
@@ -156,6 +158,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
             return
         if self.recorder.is_recording:
             return
+        self.reader.stop()   # the microphone must not hear the voice that reads
         self.recorder.device_name = self.config.input_device
         try:
             self.recorder.start()
@@ -391,6 +394,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin):
 
     def stop(self) -> None:
         self.stop_home_watch()
+        self.reader.stop(wait=0.3)
         self.pause_hotkey()
         if self.recorder.is_recording:
             self.recorder.stop()
@@ -467,7 +471,8 @@ def selftest() -> int:
 
         for name in ("keyboard", "pystray", "sounddevice", "sv_ttk", "tokenizers",
                      "voice_typer.gui", "voice_typer.transcriber", "voice_typer.writer", "voice_typer.transfer",
-                     "voice_typer.instance", "voice_typer.mic_button", "voice_typer.cleanup", "voice_typer.report", "voice_typer.portable"):
+                     "voice_typer.instance", "voice_typer.mic_button", "voice_typer.cleanup", "voice_typer.report", "voice_typer.portable",
+                     "voice_typer.reader", "sherpa_onnx"):
             importlib.import_module(name)
         from faster_whisper.vad import get_speech_timestamps
 

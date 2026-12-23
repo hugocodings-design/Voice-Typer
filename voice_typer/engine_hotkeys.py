@@ -193,7 +193,8 @@ class HotkeysMixin:
     def _all_hotkeys(self) -> list[Hotkey]:
         keys = [self.hotkey, *self.preset_hotkeys.values()]
         keys += [k for k in (self.lang_hotkey, self.paste_hotkey, self.rewrite_hotkey,
-                             getattr(self, "undo_hotkey", None)) if k]
+                             getattr(self, "undo_hotkey", None),
+                             getattr(self, "read_hotkey", None)) if k]
         return keys
 
     def pause_hotkey(self) -> None:

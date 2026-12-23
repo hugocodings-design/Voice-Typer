@@ -14,6 +14,19 @@ _last_refresh = 0.0
 _refresh_lock = threading.Lock()
 
 
+def stream_opened() -> None:
+    """A sound stream is about to open (microphone or read-aloud): no re-scan until it closes."""
+    global _open_streams
+    with _refresh_lock:
+        _open_streams += 1
+
+
+def stream_closed() -> None:
+    global _open_streams
+    with _refresh_lock:
+        _open_streams = max(0, _open_streams - 1)
+
+
 def refresh_devices(min_interval: float = 5.0) -> bool:
     """Re-scan audio devices: PortAudio only lists those present when it started, so a headset
     plugged in later would stay invisible. Skipped while recording."""

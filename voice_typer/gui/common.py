@@ -8,10 +8,11 @@ THEMES = ["system", "light", "dark"]
 PRESETS = ["f9", "right ctrl", "ctrl+windows", "ctrl+alt+space"]
 LANG_PRESETS = ["f8", "ctrl+alt+l", "ctrl+shift+l"]
 PAGES = [("home", "home"), ("dictionary", "dictionary"),
-         ("models", "models"), ("writing", "writing"), ("help", "help"),
+         ("models", "models"), ("writing", "writing"), ("reading", "reading"), ("help", "help"),
          ("settings", "settings")]
 PASTE_PRESETS = ["f9", "f10", "ctrl+shift+v", "insert"]
 REWRITE_PRESETS = ["f8", "f10", "ctrl+alt+r", "ctrl+shift+e"]
+READ_PRESETS = ["f7", "f9", "ctrl+alt+s", "ctrl+shift+f9"]
 UNDO_PRESETS = ["ctrl+alt+z", "ctrl+shift+z", "f7", "pause"]
 WRITING_PRESET_KEYS =["f2", "f3", "f4", "f6", "f7", "ctrl+alt+e"]
 
