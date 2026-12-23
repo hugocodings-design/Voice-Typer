@@ -1006,11 +1006,11 @@ STRINGS["fr"].update({
     "rd_key_sub": "Surlignez du texte dans n'importe quelle application (courriel, page web, PDF…), puis appuyez sur ce "
                   "raccourci. Appuyez de nouveau pour arrêter. Aussi dans le menu du bouton micro flottant (clic droit).",
     "rd_voice_title": "Voix",
-    "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. Les voix "
-                    "naturelles partagent un seul téléchargement ; les voix légères démarrent plus vite.",
+    "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. Un "
+                    "seul téléchargement de 145 Mo donne 5 femmes et 5 hommes, en français et en anglais.",
     "rd_voice_fr": "Textes en français", "rd_voice_en": "Textes en anglais",
-    "rd_woman": "femme", "rd_man": "homme", "rd_british": "britannique", "rd_american": "américaine",
-    "rd_natural": "naturelle", "rd_light": "légère", "rd_ready": "prête", "rd_size": "{mb} Mo",
+    "rd_woman": "femme", "rd_man": "homme", "rd_british": "britannique",
+    "rd_ready": "prête", "rd_size": "{mb} Mo",
     "rd_download": "Télécharger", "rd_listen": "Écouter / arrêter",
     "rd_downloading": "Téléchargement… {done} / {mb} Mo",
     "rd_not_installed": "À télécharger une seule fois ({mb} Mo), ensuite tout fonctionne sans Internet.",
@@ -1034,10 +1034,10 @@ STRINGS["en"].update({
                   "stop. Also in the floating mic button's menu (right-click).",
     "rd_voice_title": "Voices",
     "rd_voice_sub": "One voice per language: Voice Typer recognizes the text's language and picks the right one. "
-                    "Natural voices share a single download; light voices start faster.",
+                    "A single 145 MB download gives 5 women and 5 men, in French and in English.",
     "rd_voice_fr": "French texts", "rd_voice_en": "English texts",
-    "rd_woman": "woman", "rd_man": "man", "rd_british": "British", "rd_american": "American",
-    "rd_natural": "natural", "rd_light": "light", "rd_ready": "ready", "rd_size": "{mb} MB",
+    "rd_woman": "woman", "rd_man": "man", "rd_british": "British",
+    "rd_ready": "ready", "rd_size": "{mb} MB",
     "rd_download": "Download", "rd_listen": "Listen / stop",
     "rd_downloading": "Downloading… {done} / {mb} MB",
     "rd_not_installed": "Downloaded once ({mb} MB), then everything works without Internet.",

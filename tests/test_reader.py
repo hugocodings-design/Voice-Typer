@@ -81,7 +81,7 @@ def wait_done(f, timeout=5.0):
 
 def test_reads_everything_in_order():
     f = make()
-    assert f.r.speak("Un. Deux. Trois. Quatre. Cinq. Six.", voices.get("upmc-pierre"), 1.3)
+    assert f.r.speak("Un. Deux. Trois. Quatre. Cinq. Six.", voices.get("st-lily-fr"), 1.3)
     wait_done(f)
     assert [t[0] for t in f.texts] == ["Un.", "Deux.", "Trois.", "Quatre.", "Cinq.", "Six."]
     assert {t[1:] for t in f.texts} == {(1, 1.3)}
@@ -92,16 +92,16 @@ def test_reads_everything_in_order():
 
 def test_stop_is_immediate_and_a_new_reading_replaces_the_old():
     f = make(delay=0.05)
-    f.r.speak("Un. Deux. Trois. " * 20, voices.get("tom"))
+    f.r.speak("Un. Deux. Trois. " * 20, voices.get("st-james-fr"))
     while not f.opened:
         time.sleep(0.01)
     started = time.monotonic()
     assert f.r.stop() and time.monotonic() - started < 0.5
     assert f.opened[0].closed is True and not f.r.active and not f.r.stop()
     f.events.clear()
-    f.r.speak("Encore.", voices.get("tom"))
+    f.r.speak("Encore.", voices.get("st-james-fr"))
     wait_done(f)
-    assert f.texts[-1][0] == "Encore." and f.loads == ["tom"]      # the voice stayed in memory
+    assert f.texts[-1][0] == "Encore." and f.loads == ["st-james-fr"]      # the voice stayed in memory
 
 
 def test_speakers_of_one_model_share_it_but_languages_do_not():
@@ -115,10 +115,10 @@ def test_speakers_of_one_model_share_it_but_languages_do_not():
 
 def test_failure_is_reported_and_empty_text_refused():
     f = make(fail=True)
-    f.r.speak("Un.", voices.get("tom"))
+    f.r.speak("Un.", voices.get("st-james-fr"))
     wait_done(f)
     assert any(k == "read_error" and "cassé" in p for k, p in f.events) and not f.r.active
-    assert f.r.speak(" \n-- ", voices.get("tom")) is False
+    assert f.r.speak(" \n-- ", voices.get("st-james-fr")) is False
 
 
 def test_catalog():
@@ -127,11 +127,36 @@ def test_catalog():
 
     for lang in ("fr", "en"):
         assert voices.get(getattr(Config(), f"read_voice_{lang}")).language == lang
+        genders = [v.gender for v in voices.for_language(lang)]
+        assert genders.count("F") >= 5 and genders.count("M") >= 5 and genders == sorted(genders)
+    assert {v.pack.kind for v in voices.CATALOG} == {"supertonic", "kokoro"}      # natural voices only
+
+
+def test_removed_light_voices_become_natural_ones():
+    """Settings of 0.21.0 may name a light voice: same language and gender, never silence."""
+    old = {"upmc-jessica": ("fr", "F"), "upmc-pierre": ("fr", "M"), "tom": ("fr", "M"), "miro": ("fr", "M"),
+           "ryan": ("en", "M"), "lessac": ("en", "F")}
+    for voice_id, expected in old.items():
+        voice = voices.get(voice_id)
+        assert (voice.language, voice.gender) == expected
+    assert voices.get("unknown") is None
+
+
+def test_supertonic_gets_the_language_and_the_speaker(monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "sherpa_onnx", SimpleNamespace(GenerationConfig=SimpleNamespace))
+    calls = []
+    engine = voices._Supertonic(SimpleNamespace(generate=lambda t, c: calls.append((t, c))), "fr")
+    engine.generate("Bonjour.", sid=7, speed=1.2)
+    text, config = calls[0]
+    assert (text, config.sid, config.speed, config.extra) == ("Bonjour.", 7, 1.2, {"lang": "fr"})
+    assert config.num_steps == voices.SUPERTONIC_STEPS
 
 
 def test_interrupted_download_is_not_installed(tmp_path, monkeypatch):
     monkeypatch.setattr(voices, "VOICES_DIR", tmp_path)
-    voice = voices.get("tom")
+    voice = voices.get("st-james-fr")
     voice.pack.folder.mkdir()
     for name in voice.pack.files:
         (voice.pack.folder / name).write_bytes(b"x")
@@ -166,10 +191,10 @@ def engine(monkeypatch):
 def test_voice_follows_the_language_of_the_text(engine):
     eng, mp, _ = engine
     mp.setattr(voices, "is_installed", lambda v: True)
-    assert eng.reading_voice("The client is here and he is waiting").id == "kokoro-heart"
-    assert eng.reading_voice("Le client est ici et il attend").id == "kokoro-siwis"
+    assert eng.reading_voice("The client is here and he is waiting").id == "st-sarah-en"
+    assert eng.reading_voice("Le client est ici et il attend").id == "st-sarah-fr"
     mp.setattr(voices, "is_installed", lambda v: v.language == "fr")
-    assert eng.reading_voice("The client is here and he is waiting").id == "kokoro-siwis"
+    assert eng.reading_voice("The client is here and he is waiting").id == "st-sarah-fr"
     mp.setattr(voices, "is_installed", lambda v: False)
     eng.read_text("Bonjour")
     assert eng.events == ["read_no_voice"] and not eng.spoken

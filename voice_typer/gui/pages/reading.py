@@ -56,7 +56,7 @@ class ReadingPage:
         box.pack(fill="x", pady=(0, 10))
         ttk.Label(box, text=self.t(f"rd_voice_{lang}"), width=18).grid(row=0, column=0, sticky="w")
         catalog = voices.for_language(lang)
-        combo = ttk.Combobox(box, state="readonly", width=52)
+        combo = ttk.Combobox(box, state="readonly", width=52, height=15)
         combo.grid(row=0, column=1, sticky="w")
         combo.bind("<<ComboboxSelected>>", lambda _e: self._on_voice(lang))
         button = ttk.Button(box, command=lambda: self._voice_action(lang))
@@ -67,16 +67,15 @@ class ReadingPage:
 
     def _voice_label(self, v: voices.Voice) -> str:
         parts = [v.name, self.t("rd_woman" if v.gender == "F" else "rd_man")]
-        if v.language == "en":
-            parts.append(self.t("rd_british" if v.british else "rd_american"))
-        parts.append(self.t("rd_natural" if v.pack.kind == "kokoro" else "rd_light"))
+        if v.british:
+            parts.append(self.t("rd_british"))
         parts.append(self.t("rd_ready") if voices.is_installed(v) else self.t("rd_size", mb=v.pack.size_mb))
         return "  ·  ".join(parts)
 
     def _chosen_voice(self, lang: str) -> voices.Voice:
         catalog = self.voice_rows[lang]["catalog"]
-        chosen = getattr(self.config, f"read_voice_{lang}")
-        return next((v for v in catalog if v.id == chosen), catalog[0])
+        chosen = voices.get(getattr(self.config, f"read_voice_{lang}"))
+        return chosen if chosen in catalog else catalog[0]
 
     def _render_voices(self) -> None:
         for lang, w in self.voice_rows.items():
