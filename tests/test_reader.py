@@ -177,7 +177,7 @@ def engine(monkeypatch):
             self.recorder = SimpleNamespace(is_recording=False)
             self._reader_init()
             self.reader = SimpleNamespace(stop=lambda: False, active=False,
-                                          speak=lambda t, v, s: self.spoken.append((t, v.id, s)) or True)
+                                          speak=lambda t, v, s, m=None: self.spoken.append((t, v.id, s)) or True)
 
         def _emit(self, kind, payload=None):
             self.events.append(kind)
@@ -205,7 +205,7 @@ def test_shortcut_reads_the_selection_then_stops(engine):
     mp.setattr(voices, "is_installed", lambda v: True)
     mp.setattr(mod, "copy_selection", lambda: "Bonjour à tous")
     done = threading.Event()
-    eng.reader.speak = lambda t, v, s: (eng.spoken.append(t), done.set(), True)[2]
+    eng.reader.speak = lambda t, v, s, m=None: (eng.spoken.append(t), done.set(), True)[2]
     eng.read_selection()
     assert done.wait(2) and eng.spoken == ["Bonjour à tous"]
     eng.reader.stop = lambda: True
@@ -228,8 +228,8 @@ def test_keep_reading_after_the_selection(engine, on, selected, rest, read, even
     eng, mp, mod = engine
     eng.config.read_continue = on
     mp.setattr(mod, "copy_selection", lambda: selected)
-    mp.setattr(mod, "text_after_selection", lambda: rest)
-    assert eng._text_to_read() == read and eng.events == events
+    mp.setattr(mod, "text_after_selection", lambda *_: None if rest is None else (rest, None))
+    assert eng._text_to_read(threading.Event()) == (read, None) and eng.events == events
 
 
 def test_an_application_that_hangs_never_blocks_the_reading(monkeypatch):
@@ -239,4 +239,74 @@ def test_an_application_that_hangs_never_blocks_the_reading(monkeypatch):
     started = time.monotonic()
     assert following.text_after_selection(wait=0.2) is None and time.monotonic() - started < 1
     monkeypatch.setattr(following, "_ask", lambda hwnd, deadline: "a\r\nb\rc\ufffc")
-    assert following.text_after_selection() == "a\nb\nc "
+    assert following.text_after_selection() == ("a\nb\nc ", None)
+
+
+class Browser:
+    """A PDF whose pages become ready little by little, like Chrome."""
+
+    def __init__(self, pages, shown):
+        self.pages, self.shown, self.ready = pages, shown, 0
+
+    def pdf(self, _hwnd):
+        self.ready = min(len(self.pages), self.ready + 2)
+        return "book.pdf", self.shown, len(self.pages), self.ready, lambda a, b: "".join(self.pages[a - 1:b - 1])
+
+    def close(self):
+        pass
+
+
+def follow_pdf(monkeypatch, pages, shown, selected):
+    from voice_typer import following
+
+    browser = Browser(pages, shown)
+    monkeypatch.setattr(following, "_Automation", lambda: browser)
+    monkeypatch.setattr(following._Pdf, "POLL_S", 0.01)
+    monkeypatch.setattr(following, "_ask", lambda hwnd, deadline: (1, browser.pdf(1)[:3]))
+    waited = []
+    found = following.text_after_selection(selected, waiting=lambda: waited.append(True))
+    assert waited
+    return found and reader.clean(selected + found[0] + "".join(found[1]))
+
+
+PAGES = ["For the future, page one.\r\n", "1\r\nTwo.\r\n", "3\r\nLike Janus.\r\nFor the\r\nfuture, be care\x02ful and ex-\r\npress it. The",
+         "power game goes on.\r\n4\r\n", "The end.\r\n"]
+
+
+def test_pdf_goes_on_from_the_page_displayed(monkeypatch):
+    # the same words stand on page 1 too; the sentence cut between two pages is kept whole; no page numbers
+    assert follow_pdf(monkeypatch, PAGES, 3, "For the future") == (
+        "For the future, be careful and express it. The power game goes on.\nThe end.")
+    # selected on the page before or after the one the browser displays
+    assert follow_pdf(monkeypatch, PAGES, 4, "Like Janus.").startswith("Like Janus.\nFor the future, be")
+    assert follow_pdf(monkeypatch, PAGES, 2, "Like Janus.").startswith("Like Janus.\nFor the future, be")
+    assert follow_pdf(monkeypatch, PAGES, 3, "not in the book") is None
+    assert follow_pdf(monkeypatch, PAGES, 5, "") == "The end."
+
+
+def test_later_pages_are_read_after_the_first_text():
+    f = make()
+    assert f.r.speak("Un.", voices.get("st-lily-fr"), 1.0, iter(["Deux. Trois.", "Quatre."]))
+    wait_done(f)
+    assert [t[0] for t in f.texts] == ["Un.", "Deux.", "Trois.", "Quatre."]
+
+
+def test_pressing_again_while_the_text_is_prepared_cancels(engine):
+    eng, mp, mod = engine
+    eng.config.read_continue = True
+    mp.setattr(mod, "copy_selection", lambda: "Un.")
+    asked = threading.Event()
+
+    def slow(selected, cancelled, waiting):
+        asked.set()
+        while not cancelled():
+            time.sleep(0.01)
+
+    mp.setattr(mod, "text_after_selection", slow)
+    eng.read_selection()
+    assert asked.wait(2)
+    eng.read_selection()
+    end = time.monotonic() + 2
+    while eng._read_busy.locked() and time.monotonic() < end:
+        time.sleep(0.01)
+    assert eng.events == ["reading_done"] and not eng.spoken

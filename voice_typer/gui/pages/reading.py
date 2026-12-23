@@ -141,9 +141,10 @@ class ReadingPage:
 
             messagebox.showerror(self.t("rd_error_title"), self.t("rd_download_error", err=str(payload)[:300]),
                                  parent=self.root)
-        elif kind == "reading_loading":
+        elif kind in ("reading_loading", "read_preparing"):
             if self.config.overlay and not self._dictating():
-                self.overlay.show("transcribing", self.t("overlay_reading_soon"))
+                key = "overlay_reading_soon" if kind == "reading_loading" else "overlay_reading_text"
+                self.overlay.show("transcribing", self.t(key))
         elif kind == "reading":
             if self.config.overlay and not self._dictating():
                 self.overlay.show("recording", f"{self.t('overlay_reading')}  {payload.upper()}")

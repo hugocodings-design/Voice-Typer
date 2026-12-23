@@ -26,9 +26,12 @@ def clean(text: str) -> str:
     """What is worth hearing: a link becomes its site name, bullets and formatting signs are dropped, and lines cut
     by the page width (PDF, e-mails) are joined."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u00ad", "").replace("\ufeff", "")
+    # words cut at the end of a line: « ex-press » (PDFs mark the cut with a control character)
+    text = re.sub(r"[\x02\ufffe]\n?", "", text)
+    text = re.sub(r"(?<=[^\W\d_])-\n[ \t]*(?=[a-zà-ÿ])", "", text)
     text = _URL.sub(lambda m: re.sub(r"^www\.", "", m.group(1), flags=re.I).rstrip(".,;:!?"), text)
     out: list[str] = []
-    joinable = False      # may the next line continue this one?
+    joinable = long = False      # may the next line continue this one?
     for raw in text.split("\n"):
         line = re.sub(r"^\s*(?:[-*•▪◦‣–—>#]+\s+)", "", raw)
         bullet = line != raw and bool(raw.strip())
@@ -38,11 +41,12 @@ def clean(text: str) -> str:
         if not line:
             joinable = False
             continue
-        if joinable and not bullet and line[0].islower():
+        if joinable and not bullet and (line[0].islower() or long):
             out[-1] += " " + line
         else:
             out.append(line)
         joinable = out[-1][-1] not in ".!?:;…"
+        long = len(line) >= 45          # a full line without a full stop goes on, even before a capital letter
     return "\n".join(out)
 
 
@@ -97,8 +101,8 @@ class Reader:
     def active(self) -> bool:
         return self._job is not None
 
-    def speak(self, text: str, voice: voices.Voice, speed: float = 1.0) -> bool:
-        """False when there is nothing to say."""
+    def speak(self, text: str, voice: voices.Voice, speed: float = 1.0, more=None) -> bool:
+        """False when there is nothing to say. `more`: iterator of texts that come later (the next pages)."""
         pieces = split(text)
         if not pieces:
             return False
@@ -106,8 +110,14 @@ class Reader:
         job = _Job()
         with self._lock:
             self._job = job
-        threading.Thread(target=self._run, args=(job, pieces, voice, speed), daemon=True).start()
+        threading.Thread(target=self._run, args=(job, self._chain(pieces, more), voice, speed), daemon=True).start()
         return True
+
+    @staticmethod
+    def _chain(pieces, more):
+        yield from pieces
+        for text in more or ():
+            yield from split(text)
 
     def stop(self, wait: float = 1.0) -> bool:
         """Silence now. True if something was being read."""

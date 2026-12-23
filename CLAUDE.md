@@ -92,6 +92,10 @@ Separate project and repo from Speechify (`../SPEECHIFY HUGO`).
 - « Lecture en continu » (`config.read_continue`): `following.text_after_selection` = Windows UI Automation (ctypes
   COM vtables, focused element or its closest parent with a TextPattern, range selection end → document end), nothing
   typed nor scrolled; None after 2.5 s or when the app gives no text → only the selection (`read_no_rest`)
+  PDF in Chrome: `_Pdf` — text in a document nested in the page, prepared page by page from page 1 once asked (~9
+  pages/s), selection not reported meanwhile → the selected words are searched on the page shown in the toolbar (then
+  its neighbours; first occurrence), pages collected by a thread, passed to `Reader.speak(more=iterator)`; pressing the
+  shortcut again while « Préparation du texte… » cancels. `reader.clean` rejoins words cut at line ends (U+0002, "-")
 - Faithful e-mails (0.20.23): preset flag `faithful` (« Garder mes phrases exactes », settings v6 sets it on
   `email` / `email_subject`): `WriterMixin._faithful_email` = `compose.format_email` (dictated greeting or « Bonjour, »,
   paragraphs of 2 sentences, dictated closing or « Merci, ») + `finish_signature`, no AI on the body, instructions

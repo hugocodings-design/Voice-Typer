@@ -1008,7 +1008,7 @@ STRINGS["fr"].update({
     "rd_continue": "Lecture en continu",
     "rd_continue_sub": "Après la sélection, la lecture continue jusqu'à la fin du texte ou jusqu'à ce que vous appuyiez "
                        "de nouveau sur le raccourci. Sans sélection, elle part du curseur. Fonctionne là où "
-                       "l'application donne son texte (Chrome, Edge, Word…) ; ailleurs, seule la sélection est lue.",
+                       "l'application donne son texte (Chrome, Outlook, Word, PDF dans Chrome…) ; ailleurs, seule la sélection est lue.",
     "read_no_rest": "Cette application ne donne pas la suite du texte : seule la sélection est lue.",
     "rd_voice_title": "Voix",
     "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. De "
@@ -1024,6 +1024,7 @@ STRINGS["fr"].update({
     "rd_help_key": "Lire le texte sélectionné à voix haute (de nouveau : arrêter)",
     "rec_target_read": "lire la sélection",
     "overlay_reading": "Lecture", "overlay_reading_soon": "Préparation de la voix…",
+    "overlay_reading_text": "Préparation du texte…",
     "read_empty": "Aucun texte sélectionné : surlignez d'abord le texte à lire.",
     "read_empty_short": "Sélectionnez d'abord du texte",
     "read_no_voice": "Aucune voix installée : téléchargez-en une sur la page Lecture.",
@@ -1040,7 +1041,7 @@ STRINGS["en"].update({
     "rd_continue": "Keep reading",
     "rd_continue_sub": "After the selection, reading goes on to the end of the text, or until you press the shortcut "
                        "again. With nothing selected, it starts at the cursor. Works where the app gives its text "
-                       "(Chrome, Edge, Word…); elsewhere only the selection is read.",
+                       "(Chrome, Outlook, Word, PDFs in Chrome…); elsewhere only the selection is read.",
     "read_no_rest": "This app does not give the rest of its text: only the selection is read.",
     "rd_voice_title": "Voices",
     "rd_voice_sub": "One voice per language: Voice Typer recognizes the text's language and picks the right one. "
@@ -1056,6 +1057,7 @@ STRINGS["en"].update({
     "rd_help_key": "Read the selected text aloud (again: stop)",
     "rec_target_read": "read the selection",
     "overlay_reading": "Reading", "overlay_reading_soon": "Preparing the voice…",
+    "overlay_reading_text": "Preparing the text…",
     "read_empty": "No text selected: highlight the text to read first.",
     "read_empty_short": "Select some text first",
     "read_no_voice": "No voice installed: download one on the Read aloud page.",
