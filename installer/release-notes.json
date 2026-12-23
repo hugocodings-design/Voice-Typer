@@ -1,6 +1,6 @@
 {
-  "version": "0.21.0",
-  "fr": "Nouveau : Voice Typer lit vos textes à voix haute. Sélectionnez un texte dans n'importe quelle application et appuyez sur votre raccourci (de nouveau pour arrêter). Page « Lecture » : choisissez la voix, la vitesse et le raccourci. Tout reste sur votre PC.",
-  "en": "New: Voice Typer reads your texts aloud. Select text in any app and press your shortcut (again to stop). \"Read aloud\" page: choose the voice, the speed and the shortcut. Everything stays on your PC.",
+  "version": "0.21.1",
+  "fr": "Le micro vert est de retour dans la barre de titre. Les prochaines mises à jour montrent une petite fenêtre de progression et n'affichent plus d'erreur si vous ouvrez Voice Typer pendant l'installation. La fenêtre ne se fige plus au redémarrage après une mise à jour.",
+  "en": "The green microphone is back in the title bar. Future updates show a small progress window and no longer show an error if you open Voice Typer during the installation. The window no longer freezes when it restarts after an update.",
   "required": false
 }

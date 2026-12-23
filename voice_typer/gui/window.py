@@ -3,6 +3,7 @@
 import datetime as dt
 import queue
 import tkinter as tk
+import traceback
 from collections.abc import Callable
 from tkinter import ttk
 
@@ -51,14 +52,12 @@ class Window(HomePage, DictionaryPage, ModelsPage, SettingsPage, WritingPage,
         self.root = tk.Tk()
         self.root.title("Voice Typer")
         try:  # our microphone badge instead of Tk's feather, in the title bar and taskbar
-            from PIL import ImageTk
+            from voice_typer.tray import window_icons
 
-            from voice_typer.tray import _icon_image
-
-            self._app_icons = [ImageTk.PhotoImage(_icon_image(size=s)) for s in (64, 32, 16)]
+            self._app_icons = window_icons(self.root)
             self.root.iconphoto(True, *self._app_icons)
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception:  # noqa: BLE001 — cosmetic, but never in silence
+            traceback.print_exc()
         self.root.geometry("1060x740")
         self.root.minsize(900, 640)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
@@ -309,18 +308,26 @@ class Window(HomePage, DictionaryPage, ModelsPage, SettingsPage, WritingPage,
         )
 
     # ================================================================== engine events
+    def _guarded(self, fn: Callable, *args) -> None:
+        """One failing event must not stop the polling: the window would never update again."""
+        try:
+            fn(*args)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+
     def _poll(self) -> None:
         while True:
             try:
-                self._calls.get_nowait()()
+                call = self._calls.get_nowait()
             except queue.Empty:
                 break
+            self._guarded(call)
         while True:
             try:
                 kind, payload = self.engine.events.get_nowait()
             except queue.Empty:
                 break
-            self._handle(kind, payload)
+            self._guarded(self._handle, kind, payload)
         self.root.after(60, self._poll)
 
     def _overlay_lang(self) -> str:

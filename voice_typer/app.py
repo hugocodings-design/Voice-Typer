@@ -490,6 +490,24 @@ def selftest() -> int:
         assert callable(legacy.remove_power_sharing)
         from voice_typer import gpu
 
+        # the green microphone in the title bar (a silent failure left Tk's feather, 0.21.0)
+        import tkinter as tk
+
+        from voice_typer.tray import _icon_image, window_icons
+
+        root = tk.Tk()
+        root.withdraw()
+        icons = window_icons(root)
+        root.iconphoto(True, *icons)
+        assert icons[0].width() == 64
+        try:
+            from PIL import ImageTk
+
+            ImageTk.PhotoImage(_icon_image(), master=root)
+            print("ImageTk: ok")
+        except Exception as exc:  # noqa: BLE001 — not used any more: only says why it failed
+            print(f"ImageTk: {type(exc).__name__}: {exc}")
+        root.destroy()
         print(f"SELFTEST OK cuda_devices={int(gpu.cuda_available())}", flush=True)
         return 0
     except Exception:  # noqa: BLE001
@@ -521,7 +539,9 @@ def main() -> None:
         copies.repair_autostart()
     except Exception:  # noqa: BLE001
         traceback.print_exc()
-    updated = "--updated" in sys.argv
+    from voice_typer import updater
+
+    updated = updater.just_updated()
     Window(engine).run(start_hidden="--minimized" in sys.argv or updated, updated=updated)
     # The window is closed: end the process for real. Library threads (keyboard hooks, tray, audio) could
     # otherwise keep it alive with no window, and every launch would then say "already open".

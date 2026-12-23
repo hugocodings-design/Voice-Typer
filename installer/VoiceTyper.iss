@@ -92,9 +92,12 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "VoiceTyper"; ValueData: """{app}\{#AppExe}"" --minimized"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchNow}"; Flags: nowait postinstall skipifsilent
-; automatic update (voice_typer/updater.py passes /UPDATE=1): start the new version again
-Filename: "{app}\{#AppExe}"; Parameters: "--updated"; Flags: nowait; Check: IsUpdate
+; Through Explorer: a program started by Setup inherits its protection against links (RedirectionGuard) and could
+; not read models stored behind links (WinError 448).
+Filename: "{win}\explorer.exe"; Parameters: """{app}\{#AppExe}"""; Description: "{cm:LaunchNow}"; Flags: nowait postinstall skipifsilent
+; automatic update from 0.21.0 or older (/UPDATE=1; newer versions restart themselves): start the new version.
+; Explorer passes no arguments: updater.just_updated() recognises the update.
+Filename: "{win}\explorer.exe"; Parameters: """{app}\{#AppExe}"""; Flags: nowait; Check: IsUpdate
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\_internal"

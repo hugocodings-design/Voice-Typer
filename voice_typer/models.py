@@ -180,7 +180,16 @@ def disk_size(source: str) -> int:
         return 0
     # The HF cache stores real files in blobs/ (snapshots/ only holds links).
     target = folder / "blobs" if (folder / "blobs").exists() else folder
-    return sum(f.stat().st_size for f in target.rglob("*") if f.is_file())
+    total = 0
+    try:
+        for f in target.rglob("*"):
+            try:
+                total += f.stat().st_size if f.is_file() else 0
+            except OSError:   # a link Windows refuses to follow (WinError 448, app started by the installer)
+                pass
+    except OSError:
+        pass
+    return total
 
 
 def delete_files(source: str) -> bool:
