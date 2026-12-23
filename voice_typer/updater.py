@@ -12,7 +12,7 @@ unsigned or wrongly signed manifest: taking over the GitHub account is not enoug
 Copies older than 0.9.0 ignore the extra field, so they still receive signed releases.
 
 The app reads latest.json, and if the version is newer, offers to download the installer, checks
-its SHA-256 (a tampered or truncated file is never run), then runs it silently with /UPDATE=1:
+its SHA-256 (a tampered or truncated file is never run), then runs it silently (install_command):
 the installer closes the app, keeps settings / history / models, and starts the new version.
 Only installed (frozen) copies update themselves; a dev checkout uses git.
 
@@ -188,13 +188,22 @@ def download(info: dict, progress=None, cancelled=lambda: False) -> Path:
     return dest
 
 
+def install_command(setup: Path, exe: str) -> str:
+    """cmd.exe line: install, then start the new version.
+
+    /SILENT shows a small progress window: with nothing on screen, people started Voice Typer again while its files
+    were being replaced (« No module named … »). cmd starts the new version, not the installer (no /UPDATE=1): a
+    program started by Inno Setup inherits its protection against links, and could no longer read some models."""
+    args = f'"{setup}" /SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS'
+    return f'ping -n 6 127.0.0.1 >nul & start "" /wait {args} & start "" "{exe}" --updated'
+
+
 def install(setup: Path) -> None:
     """Starts the installer detached, after a short pause so this process can exit first.
 
-    The caller must quit the app right after. /UPDATE=1 makes the installer start the new version.
+    The caller must quit the app right after.
     """
-    args = f'"{setup}" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /UPDATE=1'
-    cmd = f'ping -n 6 127.0.0.1 >nul & start "" {args}'
+    cmd = install_command(setup, sys.executable)
     flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
     # Passed as one string: a list would make Python escape the quotes as \" which cmd misreads.
     # The installer inherits our TEMP / TMP (portable.use_private_temp): Inno Setup unpacks its helper there.
@@ -237,6 +246,14 @@ def install_portable(zip_path: Path, version: str) -> None:
     flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
     subprocess.Popen(f"cmd.exe /c {cmd}", creationflags=flags, close_fds=True,  # noqa: S603
                      cwd=str(portable.app_dir().parent))
+
+
+def just_updated() -> bool:
+    """True on the first start after an automatic update: its installer is still in our download folder."""
+    from voice_typer import __version__
+
+    return "--updated" in sys.argv or (
+        getattr(sys, "frozen", False) and (download_dir() / f"VoiceTyperSetup-{__version__}.exe").exists())
 
 
 def cleanup() -> None:

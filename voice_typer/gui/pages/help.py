@@ -40,7 +40,8 @@ class HelpPage:
                 ("esc", self.t("help_key_esc"))]
         rows += [(p["hotkey"], self.t("help_key_preset", name=p["name"]))
                  for p in self.config.presets or [] if p.get("hotkey")]
-        rows += [(self.config.rewrite_hotkey, self.t("help_key_rewrite")),
+        rows += [(self.config.correct_hotkey, self.t("cr_help_key")),
+                 (self.config.rewrite_hotkey, self.t("help_key_rewrite")),
                  (self.config.read_hotkey, self.t("rd_help_key")),
                  (self.config.paste_last_hotkey, self.t("help_key_paste")),
                  (self.config.undo_hotkey, self.t("help_key_undo")),

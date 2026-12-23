@@ -9,7 +9,7 @@ from voice_typer.gui import dialogs as messagebox
 import keyboard
 
 from voice_typer import ui_theme
-from voice_typer.gui.common import (LANG_PRESETS, PASTE_PRESETS, PRESETS, READ_PRESETS, REWRITE_PRESETS,
+from voice_typer.gui.common import (CORRECT_PRESETS, LANG_PRESETS, PASTE_PRESETS, PRESETS, READ_PRESETS, REWRITE_PRESETS,
                                     UNDO_PRESETS, WRITING_PRESET_KEYS)
 from voice_typer.hotkey import normalize as normalize_hotkey
 from voice_typer.hotkey import validate as validate_hotkey
@@ -41,7 +41,8 @@ class ShortcutRecorder:
         row = ttk.Frame(box)
         row.pack(pady=(0, 10))
         choices = {"main": PRESETS, "lang": LANG_PRESETS, "paste": PASTE_PRESETS,
-                   "rewrite": REWRITE_PRESETS, "undo": UNDO_PRESETS, "read": READ_PRESETS}.get(target, WRITING_PRESET_KEYS)
+                   "rewrite": REWRITE_PRESETS, "undo": UNDO_PRESETS, "read": READ_PRESETS,
+                   "correct": CORRECT_PRESETS}.get(target, WRITING_PRESET_KEYS)
         taken = self._taken_hotkeys(target)
         for combo in [c for c in choices if c not in taken]:
             ttk.Button(row, text=pretty_hotkey(self.config.ui_language, combo),
@@ -104,6 +105,8 @@ class ShortcutRecorder:
             self.engine.set_undo_hotkey(combo)
         elif target == "read":
             self.engine.set_read_hotkey(combo)
+        elif target == "correct":
+            self.engine.set_correct_hotkey(combo)
         elif target.startswith("preset:"):
             self._set_preset_hotkey(target.split(":", 1)[1], combo)
             return
@@ -135,6 +138,8 @@ class ShortcutRecorder:
             taken[norm(self.config.rewrite_hotkey)] = self.t("rec_target_rewrite")
         if target != "read" and self.config.read_hotkey:
             taken[norm(self.config.read_hotkey)] = self.t("rec_target_read")
+        if target != "correct" and self.config.correct_hotkey:
+            taken[norm(self.config.correct_hotkey)] = self.t("rec_target_correct")
         for p in self.config.presets or []:
             if p.get("hotkey") and target != f"preset:{p['id']}":
                 taken[norm(p["hotkey"])] = f"« {p['name']} »"

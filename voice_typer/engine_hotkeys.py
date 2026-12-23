@@ -87,6 +87,9 @@ class HotkeysMixin:
         if reason:
             self._emit("undo_refused", reason)
             return False
+        corrected = self._undo_correction(text)
+        if corrected is not None:
+            return corrected
         self.undo.suspend()
         try:
             self._erase(char_count(text))
@@ -194,7 +197,7 @@ class HotkeysMixin:
         keys = [self.hotkey, *self.preset_hotkeys.values()]
         keys += [k for k in (self.lang_hotkey, self.paste_hotkey, self.rewrite_hotkey,
                              getattr(self, "undo_hotkey", None),
-                             getattr(self, "read_hotkey", None)) if k]
+                             getattr(self, "read_hotkey", None), getattr(self, "correct_hotkey", None)) if k]
         return keys
 
     def pause_hotkey(self) -> None:

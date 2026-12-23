@@ -30,6 +30,21 @@ def _icon_image(color: str = BRAND, size: int = 64) -> Image.Image:
     return img.resize((size, size), Image.LANCZOS)
 
 
+def window_icons(root) -> list:
+    """The badge for title bars and the taskbar, as native Tk images. Not PIL.ImageTk: in the packaged app it could
+    fail and leave Tk's feather (0.21.0)."""
+    import base64
+    import io
+    import tkinter as tk
+
+    icons = []
+    for size in (64, 32, 16):
+        png = io.BytesIO()
+        _icon_image(size=size).save(png, "PNG")
+        icons.append(tk.PhotoImage(master=root, data=base64.b64encode(png.getvalue())))
+    return icons
+
+
 class Tray:
     """`build_menu(pystray)` returns the menu; call refresh() when its content changes."""
 

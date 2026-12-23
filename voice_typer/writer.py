@@ -286,29 +286,34 @@ class Writer:
 
     def _generate(self, user: str, system: str, max_tokens: int = 1024,
                   shots: list[tuple[str, str]] = ()) -> str:
+        return self._generate_all([user], system, max_tokens, shots)[0]
+
+    def _generate_all(self, users: list[str], system: str, max_tokens: int = 1024,
+                      shots: list[tuple[str, str]] = (), forbid: bool = True) -> list[str]:
         # The system prompt and the worked example are the same for every dictation: given as a "static prompt",
         # CTranslate2 processes them once and keeps the result (≈1,000 tokens not re-read each time — seconds
         # saved on a processor). Only the user's dictation is new.
         static = f"<|im_start|>system\n{system}<|im_end|>\n"
         for q, a in shots:
             static += f"<|im_start|>user\n{q}<|im_end|>\n<|im_start|>assistant\n{a}<|im_end|>\n"
-        turn = f"<|im_start|>user\n{user}<|im_end|>\n<|im_start|>assistant\n"
+        turns = [f"<|im_start|>user\n{user}<|im_end|>\n<|im_start|>assistant\n" for user in users]
         encode = self.tokenizer.encode
         # No repetition penalty: it punished repeated digits ("1-888-…", "5989") and pushed the model to other,
         # sometimes Chinese, pieces. Chinese/Japanese/Korean pieces are forbidden outright.
         options = dict(max_length=max_tokens, sampling_topk=1, repetition_penalty=1.0,
                        include_prompt_in_result=False, end_token=["<|im_end|>", "<|endoftext|>"])
         suppress = getattr(self, "_suppress", None)
-        if suppress:
+        if suppress and forbid:
             options["suppress_sequences"] = suppress
         try:
             result = self.generator.generate_batch(
-                [encode(turn, add_special_tokens=False).tokens],
+                [encode(turn, add_special_tokens=False).tokens for turn in turns],
                 static_prompt=encode(static, add_special_tokens=False).tokens, cache_static_prompt=True, **options)
         except TypeError:  # older CTranslate2 without static prompts: the whole prompt each time
-            result = self.generator.generate_batch([encode(static + turn, add_special_tokens=False).tokens],
-                                                   **options)
-        return compose.strip_cjk(self.tokenizer.decode(result[0].sequences_ids[0], skip_special_tokens=True)).strip()
+            result = self.generator.generate_batch([encode(static + turn, add_special_tokens=False).tokens
+                                                    for turn in turns], **options)
+        return [compose.strip_cjk(self.tokenizer.decode(r.sequences_ids[0], skip_special_tokens=True)).strip()
+                for r in result]
 
     def rewrite(self, text: str, instructions: str, signature: str = "", add_signature: bool = False,
                 subject: bool = False, signature_blank_line: bool = False, signature_en: str = "",
@@ -356,6 +361,21 @@ class Writer:
             started = time.perf_counter()
             out = compose.with_subject(out, self.subject_for(out, text, english), lang)
             self.last_timings["subject"] = time.perf_counter() - started
+        return out
+
+    def correct(self, sentences: list[str], lang: str) -> list[str]:
+        """Each sentence with its mistakes fixed (correction.py keeps only what really is a correction)."""
+        from voice_typer import correction
+
+        order = sorted(range(len(sentences)), key=lambda i: len(sentences[i]))      # similar lengths together
+        out = list(sentences)
+        for k in range(0, len(order), 16):
+            some = order[k:k + 16]
+            # the list of forbidden Chinese pieces costs seconds here, and `correction.check` refuses such text anyway
+            answers = self._generate_all([sentences[i] for i in some], correction.SYSTEM[lang],
+                                         max(48, len(sentences[some[-1]])), correction.SHOTS[lang], forbid=False)
+            for i, new in zip(some, answers):
+                out[i] = " ".join(new.split()) or sentences[i]
         return out
 
     def subject_for(self, body: str, dictation: str, english: bool) -> str:

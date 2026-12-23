@@ -6,11 +6,12 @@ in memory while it is read: never written to the history, the log or a file."""
 import queue
 import re
 import threading
+import time
 import traceback
 
 import numpy as np
 
-from voice_typer import voices
+from voice_typer import pacing, voices
 
 MAX_CHARS = 240        # one piece of speech: short enough to start (and stop) quickly
 AHEAD = 3              # pieces prepared in advance
@@ -26,9 +27,12 @@ def clean(text: str) -> str:
     """What is worth hearing: a link becomes its site name, bullets and formatting signs are dropped, and lines cut
     by the page width (PDF, e-mails) are joined."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u00ad", "").replace("\ufeff", "")
+    # words cut at the end of a line: « ex-press » (PDFs mark the cut with a control character)
+    text = re.sub(r"[\x02\ufffe]\n?", "", text)
+    text = re.sub(r"(?<=[^\W\d_])-\n[ \t]*(?=[a-zà-ÿ])", "", text)
     text = _URL.sub(lambda m: re.sub(r"^www\.", "", m.group(1), flags=re.I).rstrip(".,;:!?"), text)
     out: list[str] = []
-    joinable = False      # may the next line continue this one?
+    joinable = long = False      # may the next line continue this one?
     for raw in text.split("\n"):
         line = re.sub(r"^\s*(?:[-*•▪◦‣–—>#]+\s+)", "", raw)
         bullet = line != raw and bool(raw.strip())
@@ -38,11 +42,12 @@ def clean(text: str) -> str:
         if not line:
             joinable = False
             continue
-        if joinable and not bullet and line[0].islower():
+        if joinable and not bullet and (line[0].islower() or long):
             out[-1] += " " + line
         else:
             out.append(line)
         joinable = out[-1][-1] not in ".!?:;…"
+        long = len(line) >= 45          # a full line without a full stop goes on, even before a capital letter
     return "\n".join(out)
 
 
@@ -92,13 +97,23 @@ class Reader:
         self._engine = None                 # (key, engine)
         self._engine_lock = threading.Lock()
         self._timer: threading.Timer | None = None
+        self._playing = None                # (number of the piece, its words, when each one is said) → now()
 
     @property
     def active(self) -> bool:
         return self._job is not None
 
-    def speak(self, text: str, voice: voices.Voice, speed: float = 1.0) -> bool:
-        """False when there is nothing to say."""
+    def now(self) -> tuple[int, list[str], int] | None:
+        """(number of the piece being read, its words, which one is being said) — for the highlight."""
+        playing = self._playing
+        if playing is None:
+            return None
+        number, words, starts = playing
+        index = int(np.searchsorted(starts, time.monotonic(), side="right")) - 1
+        return number, words, max(0, index)
+
+    def speak(self, text: str, voice: voices.Voice, speed: float = 1.0, more=None) -> bool:
+        """False when there is nothing to say. `more`: iterator of texts that come later (the next pages)."""
         pieces = split(text)
         if not pieces:
             return False
@@ -106,8 +121,14 @@ class Reader:
         job = _Job()
         with self._lock:
             self._job = job
-        threading.Thread(target=self._run, args=(job, pieces, voice, speed), daemon=True).start()
+        threading.Thread(target=self._run, args=(job, self._chain(pieces, more), voice, speed), daemon=True).start()
         return True
+
+    @staticmethod
+    def _chain(pieces, more):
+        yield from pieces
+        for text in more or ():
+            yield from split(text)
 
     def stop(self, wait: float = 1.0) -> bool:
         """Silence now. True if something was being read."""
@@ -125,6 +146,7 @@ class Reader:
         threading.Thread(target=self._prepare, args=(job, pieces, voice, speed, ready), daemon=True).start()
         stream = None
         error = None
+        number = 0
         try:
             while not job.stop.is_set():
                 try:
@@ -135,11 +157,16 @@ class Reader:
                     break
                 if isinstance(item, Exception):
                     raise item
-                samples, rate, last = item
+                samples, rate, last, words = item
+                number += 1
                 if stream is None:
                     stream = self._open(rate)
                     self.emit("reading", voice.language)
                 pause = np.zeros(int(rate * (PARAGRAPH_S if last else PAUSE_S)), dtype=np.float32)
+                # what is written now is heard once the sound card has played what it already holds
+                heard = time.monotonic() + getattr(stream, "delay", 0.0)
+                if words:
+                    self._playing = number, [w for w, _ in words], np.array([heard + t for _, t in words])
                 self._play(job, stream, np.concatenate([samples, pause]), rate)
         except Exception as exc:  # noqa: BLE001 — said on screen, never a crash
             traceback.print_exc()
@@ -148,6 +175,7 @@ class Reader:
             stopped = job.stop.is_set()
             job.stop.set()                  # the preparing thread stops too
             self.level = 0.0
+            self._playing = None
             if stream is not None:
                 try:
                     stream.close(stopped)
@@ -189,7 +217,8 @@ class Reader:
                     audio = engine.generate(text, sid=voice.sid, speed=speed)
                     samples = np.clip(np.asarray(audio.samples, dtype=np.float32), -1.0, 1.0)
                     if samples.size:
-                        put((samples, audio.sample_rate, last))
+                        put((samples, audio.sample_rate, last,
+                             pacing.word_times(text, samples, audio.sample_rate, voice.language)))
             put(None)
         except Exception as exc:  # noqa: BLE001
             put(exc)
@@ -231,6 +260,7 @@ class _Output:
         try:
             self._stream = sd.OutputStream(samplerate=rate, channels=1, dtype="float32")
             self._stream.start()
+            self.delay = float(self._stream.latency)
         except Exception:
             recorder.stream_closed()
             raise

@@ -1005,12 +1005,19 @@ STRINGS["fr"].update({
     "rd_key_title": "Lire le texte sélectionné",
     "rd_key_sub": "Surlignez du texte dans n'importe quelle application (courriel, page web, PDF…), puis appuyez sur ce "
                   "raccourci. Appuyez de nouveau pour arrêter. Aussi dans le menu du bouton micro flottant (clic droit).",
+    "rd_trace": "Surligner le mot en cours de lecture",
+    "rd_trace_sub": "Un surligneur vert suit la voix, directement dans l'application où se trouve le texte.",
+    "rd_continue": "Lecture en continu",
+    "rd_continue_sub": "Après la sélection, la lecture continue jusqu'à la fin du texte ou jusqu'à ce que vous appuyiez "
+                       "de nouveau sur le raccourci. Sans sélection, elle part du curseur. Fonctionne là où "
+                       "l'application donne son texte (Chrome, Outlook, Word, PDF dans Chrome…) ; ailleurs, seule la sélection est lue.",
+    "read_no_rest": "Cette application ne donne pas la suite du texte : seule la sélection est lue.",
     "rd_voice_title": "Voix",
-    "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. Les voix "
-                    "naturelles partagent un seul téléchargement ; les voix légères démarrent plus vite.",
+    "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. De "
+                    "Sarah à Daniel, les dix voix viennent en un seul téléchargement de 145 Mo et parlent les deux langues.",
     "rd_voice_fr": "Textes en français", "rd_voice_en": "Textes en anglais",
-    "rd_woman": "femme", "rd_man": "homme", "rd_british": "britannique", "rd_american": "américaine",
-    "rd_natural": "naturelle", "rd_light": "légère", "rd_ready": "prête", "rd_size": "{mb} Mo",
+    "rd_woman": "femme", "rd_man": "homme", "rd_british": "britannique",
+    "rd_ready": "prête", "rd_size": "{mb} Mo",
     "rd_download": "Télécharger", "rd_listen": "Écouter / arrêter",
     "rd_downloading": "Téléchargement… {done} / {mb} Mo",
     "rd_not_installed": "À télécharger une seule fois ({mb} Mo), ensuite tout fonctionne sans Internet.",
@@ -1019,6 +1026,7 @@ STRINGS["fr"].update({
     "rd_help_key": "Lire le texte sélectionné à voix haute (de nouveau : arrêter)",
     "rec_target_read": "lire la sélection",
     "overlay_reading": "Lecture", "overlay_reading_soon": "Préparation de la voix…",
+    "overlay_reading_text": "Préparation du texte…",
     "read_empty": "Aucun texte sélectionné : surlignez d'abord le texte à lire.",
     "read_empty_short": "Sélectionnez d'abord du texte",
     "read_no_voice": "Aucune voix installée : téléchargez-en une sur la page Lecture.",
@@ -1032,12 +1040,19 @@ STRINGS["en"].update({
     "rd_key_title": "Read the selected text",
     "rd_key_sub": "Highlight text in any app (e-mail, web page, PDF…), then press this shortcut. Press it again to "
                   "stop. Also in the floating mic button's menu (right-click).",
+    "rd_trace": "Highlight the word being read",
+    "rd_trace_sub": "A green highlight follows the voice, right in the app that shows the text.",
+    "rd_continue": "Keep reading",
+    "rd_continue_sub": "After the selection, reading goes on to the end of the text, or until you press the shortcut "
+                       "again. With nothing selected, it starts at the cursor. Works where the app gives its text "
+                       "(Chrome, Outlook, Word, PDFs in Chrome…); elsewhere only the selection is read.",
+    "read_no_rest": "This app does not give the rest of its text: only the selection is read.",
     "rd_voice_title": "Voices",
     "rd_voice_sub": "One voice per language: Voice Typer recognizes the text's language and picks the right one. "
-                    "Natural voices share a single download; light voices start faster.",
+                    "A single 145 MB download gives 5 women and 5 men, in French and in English.",
     "rd_voice_fr": "French texts", "rd_voice_en": "English texts",
-    "rd_woman": "woman", "rd_man": "man", "rd_british": "British", "rd_american": "American",
-    "rd_natural": "natural", "rd_light": "light", "rd_ready": "ready", "rd_size": "{mb} MB",
+    "rd_woman": "woman", "rd_man": "man", "rd_british": "British",
+    "rd_ready": "ready", "rd_size": "{mb} MB",
     "rd_download": "Download", "rd_listen": "Listen / stop",
     "rd_downloading": "Downloading… {done} / {mb} MB",
     "rd_not_installed": "Downloaded once ({mb} MB), then everything works without Internet.",
@@ -1046,6 +1061,7 @@ STRINGS["en"].update({
     "rd_help_key": "Read the selected text aloud (again: stop)",
     "rec_target_read": "read the selection",
     "overlay_reading": "Reading", "overlay_reading_soon": "Preparing the voice…",
+    "overlay_reading_text": "Preparing the text…",
     "read_empty": "No text selected: highlight the text to read first.",
     "read_empty_short": "Select some text first",
     "read_no_voice": "No voice installed: download one on the Read aloud page.",
@@ -1064,3 +1080,69 @@ def pretty_hotkey(lang: str, combo: str) -> str:
     names = KEY_NAMES.get(lang, KEY_NAMES["en"])
     parts = [p.strip() for p in combo.split("+") if p.strip()]
     return " + ".join(names.get(p, p.upper() if len(p) <= 3 else p.title()) for p in parts)
+
+# ---- correction of a text already written (engine_correct.py, gui/review.py)
+STRINGS["fr"].update({
+    "cr_card": "Corriger mon texte",
+    "cr_card_sub": "Corrige les fautes du texte surligné ou, si rien n'est surligné, de tout le champ où se trouve le "
+                   "curseur (sans la signature ni les courriels cités). Vos mots, vos chiffres et les mots de votre "
+                   "dictionnaire ne changent pas. Tout reste sur votre PC. Aussi dans le menu du bouton micro flottant.",
+    "cr_auto": "Corriger sans demander",
+    "cr_auto_sub": "Les corrections sûres se font d'un coup, sans fenêtre. Le raccourci « Annuler la dernière dictée » "
+                   "remet le texte comme avant (ou Ctrl+Z dans les applications où il ne peut pas).",
+    "cr_title": "Corrections", "cr_head": "{n} corrections proposées", "cr_head_one": "1 correction proposée",
+    "cr_sub": "Décochez ce que vous refusez. Les propositions incertaines ne sont pas cochées.",
+    "cr_all": "Tout cocher / décocher", "cr_apply": "Corriger ({n})", "cr_apply_one": "Corriger (1)",
+    "cr_add": "Ajouter au dictionnaire", "cr_added": "Ajouté", "cr_unknown": "mot inconnu",
+    "cr_help_key": "Corriger les fautes du texte surligné ou de tout le champ",
+    "rec_target_correct": "corriger mon texte", "mb_correct": "Corriger mon texte",
+    "overlay_correcting": "Recherche des fautes…",
+    "correct_none": "Aucune faute trouvée.", "correct_none_short": "Aucune faute trouvée",
+    "corrected": "{n} corrections faites.", "corrected_short": "{n} corrections faites",
+    "corrected_one": "1 correction faite.", "corrected_one_short": "1 correction faite",
+    "corrected_part": "{n} corrections faites sur {total} : le texte a changé entre-temps. Relancez la correction.",
+    "corrected_part_short": "{n} sur {total} : relancez la correction",
+    "correct_copied": "Cette application ne laisse pas remplacer les mots : le texte corrigé est copié. Surlignez l'ancien "
+                      "et faites Ctrl+V.",
+    "correct_copied_short": "Texte corrigé copié : Ctrl+V",
+    "correct_error": "La correction a échoué : {err}", "correct_error_short": "La correction a échoué",
+    "correct_no_no_field": "Aucun texte trouvé : surlignez le texte à corriger.",
+    "correct_no_no_field_short": "Surlignez le texte à corriger",
+    "correct_no_empty": "Il n'y a rien à corriger dans ce champ.", "correct_no_empty_short": "Rien à corriger ici",
+    "correct_no_password": "Voice Typer ne lit jamais un champ de mot de passe.",
+    "correct_no_password_short": "Champ de mot de passe : non lu",
+    "correct_no_too_long": "Texte trop long pour une seule fois : surlignez une partie (environ deux pages).",
+    "correct_no_too_long_short": "Trop long : surlignez une partie",
+})
+STRINGS["en"].update({
+    "cr_card": "Correct my text",
+    "cr_card_sub": "Fixes the mistakes in the highlighted text or, with nothing highlighted, in the whole field where the "
+                   "cursor is (without the signature or quoted e-mails). Your wording, your numbers and the words of your "
+                   "dictionary stay as they are. Everything stays on your PC. Also in the floating mic button's menu.",
+    "cr_auto": "Correct without asking",
+    "cr_auto_sub": "Sure corrections are made at once, with no window. The \"Undo the last dictation\" shortcut puts "
+                   "the text back (or Ctrl+Z in apps where it cannot).",
+    "cr_title": "Corrections", "cr_head": "{n} corrections suggested", "cr_head_one": "1 correction suggested",
+    "cr_sub": "Untick what you don't want. Uncertain suggestions are not ticked.",
+    "cr_all": "Tick / untick all", "cr_apply": "Correct ({n})", "cr_apply_one": "Correct (1)",
+    "cr_add": "Add to dictionary", "cr_added": "Added", "cr_unknown": "unknown word",
+    "cr_help_key": "Fix the mistakes in the highlighted text or the whole field",
+    "rec_target_correct": "correct my text", "mb_correct": "Correct my text",
+    "overlay_correcting": "Looking for mistakes…",
+    "correct_none": "No mistakes found.", "correct_none_short": "No mistakes found",
+    "corrected": "{n} corrections made.", "corrected_short": "{n} corrections made",
+    "corrected_one": "1 correction made.", "corrected_one_short": "1 correction made",
+    "corrected_part": "{n} of {total} corrections made: the text changed meanwhile. Run the correction again.",
+    "corrected_part_short": "{n} of {total}: run it again",
+    "correct_copied": "This app doesn't let words be replaced: the corrected text is copied. Highlight the old text and "
+                      "press Ctrl+V.",
+    "correct_copied_short": "Corrected text copied: Ctrl+V",
+    "correct_error": "The correction failed: {err}", "correct_error_short": "The correction failed",
+    "correct_no_no_field": "No text found: highlight the text to correct.",
+    "correct_no_no_field_short": "Highlight the text to correct",
+    "correct_no_empty": "There is nothing to correct in this field.", "correct_no_empty_short": "Nothing to correct here",
+    "correct_no_password": "Voice Typer never reads a password field.",
+    "correct_no_password_short": "Password field: not read",
+    "correct_no_too_long": "Too long for one go: highlight a part (about two pages).",
+    "correct_no_too_long_short": "Too long: highlight a part",
+})

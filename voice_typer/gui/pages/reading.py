@@ -27,6 +27,17 @@ class ReadingPage:
         if self.config.read_hotkey:
             ttk.Button(row, text=self.t("wr_remove_key"), command=lambda: self._set_read_hotkey("")).pack(
                 side="left", padx=(6, 0))
+        self.read_continue_var = tk.BooleanVar(value=self.config.read_continue)
+        ttk.Checkbutton(c, text=self.t("rd_continue"), style="Switch.TCheckbutton", variable=self.read_continue_var,
+                        command=self._on_read_continue).pack(anchor="w", pady=(14, 0))
+        ttk.Label(c, text=self.t("rd_continue_sub"), style="Muted.TLabel", wraplength=680, justify="left").pack(
+            anchor="w", pady=(4, 0))
+
+        self.read_trace_var = tk.BooleanVar(value=self.config.read_trace)
+        ttk.Checkbutton(c, text=self.t("rd_trace"), style="Switch.TCheckbutton", variable=self.read_trace_var,
+                        command=self._on_read_trace).pack(anchor="w", pady=(14, 0))
+        ttk.Label(c, text=self.t("rd_trace_sub"), style="Muted.TLabel", wraplength=680, justify="left").pack(
+            anchor="w", pady=(4, 0))
 
         # --- voices
         c = self._card(body, self.t("rd_voice_title"), self.t("rd_voice_sub"), **pad)
@@ -56,7 +67,7 @@ class ReadingPage:
         box.pack(fill="x", pady=(0, 10))
         ttk.Label(box, text=self.t(f"rd_voice_{lang}"), width=18).grid(row=0, column=0, sticky="w")
         catalog = voices.for_language(lang)
-        combo = ttk.Combobox(box, state="readonly", width=52)
+        combo = ttk.Combobox(box, state="readonly", width=52, height=15)
         combo.grid(row=0, column=1, sticky="w")
         combo.bind("<<ComboboxSelected>>", lambda _e: self._on_voice(lang))
         button = ttk.Button(box, command=lambda: self._voice_action(lang))
@@ -67,16 +78,15 @@ class ReadingPage:
 
     def _voice_label(self, v: voices.Voice) -> str:
         parts = [v.name, self.t("rd_woman" if v.gender == "F" else "rd_man")]
-        if v.language == "en":
-            parts.append(self.t("rd_british" if v.british else "rd_american"))
-        parts.append(self.t("rd_natural" if v.pack.kind == "kokoro" else "rd_light"))
+        if v.british:
+            parts.append(self.t("rd_british"))
         parts.append(self.t("rd_ready") if voices.is_installed(v) else self.t("rd_size", mb=v.pack.size_mb))
         return "  ·  ".join(parts)
 
     def _chosen_voice(self, lang: str) -> voices.Voice:
         catalog = self.voice_rows[lang]["catalog"]
-        chosen = getattr(self.config, f"read_voice_{lang}")
-        return next((v for v in catalog if v.id == chosen), catalog[0])
+        chosen = voices.get(getattr(self.config, f"read_voice_{lang}"))
+        return chosen if chosen in catalog else catalog[0]
 
     def _render_voices(self) -> None:
         for lang, w in self.voice_rows.items():
@@ -118,6 +128,14 @@ class ReadingPage:
         self.config.read_speed = round(min(SPEED_MAX, max(SPEED_MIN, self.read_speed_var.get())), 1)
         self.config.save()
 
+    def _on_read_continue(self) -> None:
+        self.config.read_continue = self.read_continue_var.get()
+        self.config.save()
+
+    def _on_read_trace(self) -> None:
+        self.config.read_trace = self.read_trace_var.get()
+        self.config.save()
+
     def _set_read_hotkey(self, combo: str) -> None:
         self.engine.set_read_hotkey(combo)
         self._build()
@@ -133,15 +151,18 @@ class ReadingPage:
 
             messagebox.showerror(self.t("rd_error_title"), self.t("rd_download_error", err=str(payload)[:300]),
                                  parent=self.root)
-        elif kind == "reading_loading":
+        elif kind in ("reading_loading", "read_preparing"):
             if self.config.overlay and not self._dictating():
-                self.overlay.show("transcribing", self.t("overlay_reading_soon"))
+                key = "overlay_reading_soon" if kind == "reading_loading" else "overlay_reading_text"
+                self.overlay.show("transcribing", self.t(key))
         elif kind == "reading":
             if self.config.overlay and not self._dictating():
                 self.overlay.show("recording", f"{self.t('overlay_reading')}  {payload.upper()}")
         elif kind == "reading_done":
             if not self._dictating() and not self.engine.reader.active and self.overlay.state != "info":
                 self.overlay.hide()
+        elif kind == "read_no_rest":
+            self._set_last((kind, {}))
         elif kind in ("read_empty", "read_no_voice", "read_error"):
             self._set_last((kind, {"err": str(payload or "")[:300]}))
             if self.config.overlay and not self._dictating():

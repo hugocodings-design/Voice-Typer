@@ -15,6 +15,7 @@ from voice_typer import cleanup, commands, dictionary, home, media, models, nume
 from voice_typer.config import Config
 from voice_typer.engine_home import HomeMixin
 from voice_typer.engine_hotkeys import HotkeysMixin
+from voice_typer.engine_correct import CorrectMixin
 from voice_typer.engine_reader import ReaderMixin
 from voice_typer.engine_writer import WriterMixin
 from voice_typer.hotkey import Hotkey
@@ -28,7 +29,7 @@ MAX_SECONDS = 300     # safety stop in toggle mode
 AUTO_HOLD_S = 0.4     # "auto" mode: held at least this long = push-to-talk, shorter tap = toggle
 
 
-class Engine(WriterMixin, HotkeysMixin, HomeMixin, ReaderMixin):
+class Engine(WriterMixin, HotkeysMixin, HomeMixin, ReaderMixin, CorrectMixin):
     def __init__(self, config: Config):
         self.config = config
         config.ensure_presets()
@@ -63,6 +64,7 @@ class Engine(WriterMixin, HotkeysMixin, HomeMixin, ReaderMixin):
                 self.rewrite_hotkey = Hotkey(config.rewrite_hotkey, self.rewrite_selection, lambda: None)
             except Exception:  # noqa: BLE001
                 self.rewrite_hotkey = None
+        self._correct_init()               # correction shortcut (engine_correct.py)
         self._reader_init()                # reads the selected text aloud (engine_reader.py)
         # AI writing presets: one global shortcut per preset (dictate, then rewrite)
         self.preset_hotkeys: dict[str, Hotkey] = {}
@@ -490,6 +492,24 @@ def selftest() -> int:
         assert callable(legacy.remove_power_sharing)
         from voice_typer import gpu
 
+        # the green microphone in the title bar (a silent failure left Tk's feather, 0.21.0)
+        import tkinter as tk
+
+        from voice_typer.tray import _icon_image, window_icons
+
+        root = tk.Tk()
+        root.withdraw()
+        icons = window_icons(root)
+        root.iconphoto(True, *icons)
+        assert icons[0].width() == 64
+        try:
+            from PIL import ImageTk
+
+            ImageTk.PhotoImage(_icon_image(), master=root)
+            print("ImageTk: ok")
+        except Exception as exc:  # noqa: BLE001 — not used any more: only says why it failed
+            print(f"ImageTk: {type(exc).__name__}: {exc}")
+        root.destroy()
         print(f"SELFTEST OK cuda_devices={int(gpu.cuda_available())}", flush=True)
         return 0
     except Exception:  # noqa: BLE001
@@ -521,7 +541,9 @@ def main() -> None:
         copies.repair_autostart()
     except Exception:  # noqa: BLE001
         traceback.print_exc()
-    updated = "--updated" in sys.argv
+    from voice_typer import updater
+
+    updated = updater.just_updated()
     Window(engine).run(start_hidden="--minimized" in sys.argv or updated, updated=updated)
     # The window is closed: end the process for real. Library threads (keyboard hooks, tray, audio) could
     # otherwise keep it alive with no window, and every launch would then say "already open".
