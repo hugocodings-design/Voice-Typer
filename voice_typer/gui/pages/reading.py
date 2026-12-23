@@ -27,6 +27,11 @@ class ReadingPage:
         if self.config.read_hotkey:
             ttk.Button(row, text=self.t("wr_remove_key"), command=lambda: self._set_read_hotkey("")).pack(
                 side="left", padx=(6, 0))
+        self.read_continue_var = tk.BooleanVar(value=self.config.read_continue)
+        ttk.Checkbutton(c, text=self.t("rd_continue"), style="Switch.TCheckbutton", variable=self.read_continue_var,
+                        command=self._on_read_continue).pack(anchor="w", pady=(14, 0))
+        ttk.Label(c, text=self.t("rd_continue_sub"), style="Muted.TLabel", wraplength=680, justify="left").pack(
+            anchor="w", pady=(4, 0))
 
         # --- voices
         c = self._card(body, self.t("rd_voice_title"), self.t("rd_voice_sub"), **pad)
@@ -117,6 +122,10 @@ class ReadingPage:
         self.config.read_speed = round(min(SPEED_MAX, max(SPEED_MIN, self.read_speed_var.get())), 1)
         self.config.save()
 
+    def _on_read_continue(self) -> None:
+        self.config.read_continue = self.read_continue_var.get()
+        self.config.save()
+
     def _set_read_hotkey(self, combo: str) -> None:
         self.engine.set_read_hotkey(combo)
         self._build()
@@ -141,6 +150,8 @@ class ReadingPage:
         elif kind == "reading_done":
             if not self._dictating() and not self.engine.reader.active and self.overlay.state != "info":
                 self.overlay.hide()
+        elif kind == "read_no_rest":
+            self._set_last((kind, {}))
         elif kind in ("read_empty", "read_no_voice", "read_error"):
             self._set_last((kind, {"err": str(payload or "")[:300]}))
             if self.config.overlay and not self._dictating():

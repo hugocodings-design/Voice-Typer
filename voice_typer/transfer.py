@@ -26,7 +26,7 @@ PORTABLE = (
     # shortcuts
     "hotkey", "mode", "language_hotkey", "paste_last_hotkey", "undo_hotkey", "rewrite_hotkey",
     # reading aloud
-    "read_hotkey", "read_voice_fr", "read_voice_en", "read_speed",
+    "read_hotkey", "read_voice_fr", "read_voice_en", "read_speed", "read_continue",
     # output
     "output", "trailing_space", "keep_in_clipboard", "voice_commands",
     "sounds", "dictation_audio", "remove_fillers", "end_punctuation", "dash_spaced", "numbers_as_digits", "speed_mode", "all_cores",

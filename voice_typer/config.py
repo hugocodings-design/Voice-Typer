@@ -62,6 +62,7 @@ class Config:
     read_hotkey: str = ""           # press = read the selection, press again = stop ("" = off)
     read_voice_fr: str = "st-sarah-fr"   # voice ids of voices.CATALOG, one per language of the text
     read_voice_en: str = "st-sarah-en"
+    read_continue: bool = False     # go on after the selection, to the end of the text (following.py)
     read_speed: float = 1.0         # 0.7 (slow) … 2.0 (fast)
     app_presets: list[dict] = field(default_factory=list)  # [{"app": "outlook.exe", "preset": "email"}]
     first_run_done: bool = False    # welcome assistant shown

@@ -215,3 +215,28 @@ def test_shortcut_reads_the_selection_then_stops(engine):
     eng.recorder.is_recording = True            # never while dictating
     eng.read_selection()
     assert len(eng.spoken) == 1
+
+
+@pytest.mark.parametrize("on, selected, rest, read, events", [
+    (False, "Un.", "\nDeux.", "Un.", []),
+    (True, "Un.", "\nDeux.", "Un.\nDeux.", []),
+    (True, "", "Deux.", "Deux.", []),                       # nothing selected: from the cursor
+    (True, "Un.", None, "Un.", ["read_no_rest"]),           # the application does not give its text
+    (True, "", None, "", []),
+])
+def test_keep_reading_after_the_selection(engine, on, selected, rest, read, events):
+    eng, mp, mod = engine
+    eng.config.read_continue = on
+    mp.setattr(mod, "copy_selection", lambda: selected)
+    mp.setattr(mod, "text_after_selection", lambda: rest)
+    assert eng._text_to_read() == read and eng.events == events
+
+
+def test_an_application_that_hangs_never_blocks_the_reading(monkeypatch):
+    from voice_typer import following
+
+    monkeypatch.setattr(following, "_ask", lambda hwnd, deadline: time.sleep(5))
+    started = time.monotonic()
+    assert following.text_after_selection(wait=0.2) is None and time.monotonic() - started < 1
+    monkeypatch.setattr(following, "_ask", lambda hwnd, deadline: "a\r\nb\rc\ufffc")
+    assert following.text_after_selection() == "a\nb\nc "

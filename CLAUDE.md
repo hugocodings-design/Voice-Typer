@@ -89,6 +89,9 @@ Separate project and repo from Speechify (`../SPEECHIFY HUGO`).
   menu. Processor only, never the home PC. `_start_recording` stops the reading first. `sherpa-onnx` PINNED to
   1.12.40: 2.x removed the espeak pronunciation (French words skipped in Kokoro). Any sound output must
   call `recorder.stream_opened/stream_closed` (a PortAudio re-scan would kill it)
+- « Lecture en continu » (`config.read_continue`): `following.text_after_selection` = Windows UI Automation (ctypes
+  COM vtables, focused element or its closest parent with a TextPattern, range selection end → document end), nothing
+  typed nor scrolled; None after 2.5 s or when the app gives no text → only the selection (`read_no_rest`)
 - Faithful e-mails (0.20.23): preset flag `faithful` (« Garder mes phrases exactes », settings v6 sets it on
   `email` / `email_subject`): `WriterMixin._faithful_email` = `compose.format_email` (dictated greeting or « Bonjour, »,
   paragraphs of 2 sentences, dictated closing or « Merci, ») + `finish_signature`, no AI on the body, instructions

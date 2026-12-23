@@ -1005,6 +1005,11 @@ STRINGS["fr"].update({
     "rd_key_title": "Lire le texte sélectionné",
     "rd_key_sub": "Surlignez du texte dans n'importe quelle application (courriel, page web, PDF…), puis appuyez sur ce "
                   "raccourci. Appuyez de nouveau pour arrêter. Aussi dans le menu du bouton micro flottant (clic droit).",
+    "rd_continue": "Lecture en continu",
+    "rd_continue_sub": "Après la sélection, la lecture continue jusqu'à la fin du texte ou jusqu'à ce que vous appuyiez "
+                       "de nouveau sur le raccourci. Sans sélection, elle part du curseur. Fonctionne là où "
+                       "l'application donne son texte (Chrome, Edge, Word…) ; ailleurs, seule la sélection est lue.",
+    "read_no_rest": "Cette application ne donne pas la suite du texte : seule la sélection est lue.",
     "rd_voice_title": "Voix",
     "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. Un "
                     "seul téléchargement de 145 Mo donne 5 femmes et 5 hommes, en français et en anglais.",
@@ -1032,6 +1037,11 @@ STRINGS["en"].update({
     "rd_key_title": "Read the selected text",
     "rd_key_sub": "Highlight text in any app (e-mail, web page, PDF…), then press this shortcut. Press it again to "
                   "stop. Also in the floating mic button's menu (right-click).",
+    "rd_continue": "Keep reading",
+    "rd_continue_sub": "After the selection, reading goes on to the end of the text, or until you press the shortcut "
+                       "again. With nothing selected, it starts at the cursor. Works where the app gives its text "
+                       "(Chrome, Edge, Word…); elsewhere only the selection is read.",
+    "read_no_rest": "This app does not give the rest of its text: only the selection is read.",
     "rd_voice_title": "Voices",
     "rd_voice_sub": "One voice per language: Voice Typer recognizes the text's language and picks the right one. "
                     "A single 145 MB download gives 5 women and 5 men, in French and in English.",

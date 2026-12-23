@@ -4,6 +4,7 @@ import threading
 import traceback
 
 from voice_typer import compose, voices
+from voice_typer.following import text_after_selection
 from voice_typer.hotkey import Hotkey
 from voice_typer.output import copy_selection
 from voice_typer.reader import Reader
@@ -52,7 +53,7 @@ class ReaderMixin:
         def work():
             try:
                 self._wait_modifiers_released()
-                self.read_text(copy_selection())
+                self.read_text(self._text_to_read())
             except Exception as exc:  # noqa: BLE001
                 traceback.print_exc()
                 self._emit("read_error", f"{type(exc).__name__}: {exc}")
@@ -61,11 +62,23 @@ class ReaderMixin:
 
         threading.Thread(target=work, daemon=True).start()
 
+    def _text_to_read(self) -> str:
+        """The selection; with « lecture en continu », also what follows it (or follows the cursor)."""
+        selected = copy_selection()
+        if not self.config.read_continue:
+            return selected
+        rest = text_after_selection()
+        if rest is None:
+            if selected.strip():
+                self._emit("read_no_rest")
+            return selected
+        return selected + rest
+
     def read_text(self, text: str, voice: voices.Voice | None = None) -> None:
         if not text.strip():
             self._emit("read_empty")
             return
-        voice = voice or self.reading_voice(text)
+        voice = voice or self.reading_voice(text[:2000])
         if voice is None:
             self._emit("read_no_voice")
         elif self.recorder.is_recording:             # a dictation started meanwhile
