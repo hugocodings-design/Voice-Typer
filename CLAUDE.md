@@ -96,6 +96,15 @@ Separate project and repo from Speechify (`../SPEECHIFY HUGO`).
   pages/s), selection not reported meanwhile → the selected words are searched on the page shown in the toolbar (then
   its neighbours; first occurrence), pages collected by a thread, passed to `Reader.speak(more=iterator)`; pressing the
   shortcut again while « Préparation du texte… » cancels. `reader.clean` rejoins words cut at line ends (U+0002, "-")
+- Correction shortcut (`config.correct_hotkey`, "" by default; `correct_auto` = no window): `fields.capture()` (UIA: the
+  selection, else the whole focused field minus quoted e-mails / signature `own_part`; never a password field) →
+  `Writer.correct` sentence by sentence (own prompt + shots, batches of 16, no forbidden-token list: 4× faster; home PC
+  `/v1/correct` first, 404 on an older Home Connections → local) → `correction.check`: diff → `Change`s, `plausible`
+  refuses other wording, numbers, names, dictionary words; changes beside a refused rewording and words only the Windows
+  spell checker (`spelling.py`, ISpellChecker) flags are proposed unticked → `gui/review.py` → `fields.replace()`: selects
+  each old word through UIA and types over it, last first (formatting kept), text re-read and compared before each one,
+  `IsReadOnly` checked (typing in a web page would trigger its shortcuts); refused → corrected text on the clipboard.
+  « Annuler la dernière dictée » undoes it (`_undo_correction`). Texts are never logged nor put in the history
 - Highlight of the word being read (`config.read_trace`, on by default): `pacing.word_times` estimates when each word is
   said (letters + silences matched with commas, ~0.15 s off: the voices give no timing), `Reader.now()` = word heard now,
   `tracing.py` `Tracer` = one thread per reading: `_Page` (selection start, or the PDF page displayed; `align` compares

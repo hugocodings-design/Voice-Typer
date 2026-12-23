@@ -56,6 +56,9 @@ class WritingPage:
         r += 1
         row(r, self.t("undo_title"), self.config.undo_hotkey, "undo", lambda: self._set_undo_hotkey(""))
         r += 1
+        row(r, self.t("cr_card"), self.config.correct_hotkey, "correct",
+            lambda: (self.engine.set_correct_hotkey(""), self._build()))
+        r += 1
         row(r, self.t("rw_title"), self.config.rewrite_hotkey, "rewrite",
             lambda: (self.engine.set_rewrite_hotkey(""), self._build()))
         r += 1
@@ -170,6 +173,19 @@ class WritingPage:
         self._editing_preset: str | None = None
         self._refresh_presets()
 
+        # --- correct the text already written
+        c = self._card(body, self.t("cr_card"), self.t("cr_card_sub"), **pad)
+        row = ttk.Frame(c)
+        row.pack(fill="x")
+        self._keycaps(row, self.config.correct_hotkey).pack(side="left")
+        ttk.Button(row, text=self.t("change"), command=lambda: self._record_hotkey("correct"),
+                   style="TButton" if self.config.correct_hotkey else "Accent.TButton").pack(side="left", padx=(16, 0))
+        self.correct_auto_var = tk.BooleanVar(value=self.config.correct_auto)
+        ttk.Checkbutton(c, text=self.t("cr_auto"), style="Switch.TCheckbutton", variable=self.correct_auto_var,
+                        command=self._on_correct_auto).pack(anchor="w", pady=(14, 0))
+        ttk.Label(c, text=self.t("cr_auto_sub"), style="Muted.TLabel", wraplength=720, justify="left").pack(
+            anchor="w", pady=(4, 0))
+
         # --- rewrite the selected text
         c = self._card(body, self.t("rw_title"), self.t("rw_sub"), **pad)
         row = ttk.Frame(c)
@@ -232,6 +248,10 @@ class WritingPage:
         self.test_out.pack(fill="x")
 
     # ---- rewrite selection / per-app presets
+    def _on_correct_auto(self) -> None:
+        self.config.correct_auto = self.correct_auto_var.get()
+        self.config.save()
+
     def _on_rewrite_preset(self, ids: list[str]) -> None:
         i = self.rw_combo.current()
         if 0 <= i < len(ids):

@@ -125,6 +125,15 @@ class HomeClient:
             raise HomeError("bad_answer")
         return out["subject"]
 
+    def correct(self, sentences: list[str], lang: str, writing_model: str | None = None) -> list[str]:
+        """Each sentence with its mistakes fixed. An older Home Connections answers 404 → HomeError."""
+        payload = {"writing_model": writing_model or None, "sentences": sentences, "language": lang}
+        out = self._request("/v1/correct", json.dumps(payload).encode("utf-8"), CONNECT_TIMEOUT + 60,
+                            {"Content-Type": "application/json"}).get("sentences")
+        if not isinstance(out, list) or len(out) != len(sentences) or not all(isinstance(s, str) for s in out):
+            raise HomeError("bad_answer")
+        return out
+
     def ping(self) -> dict:
         return self._request("/v1/ping", None, CONNECT_TIMEOUT + 4)
 

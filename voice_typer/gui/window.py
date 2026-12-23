@@ -20,6 +20,7 @@ from voice_typer.gui.pages.models_page import ModelsPage
 from voice_typer.gui.pages.reading import ReadingPage
 from voice_typer.gui.pages.settings import SettingsPage
 from voice_typer.gui.pages.writing import WritingPage
+from voice_typer.gui.review import ReviewWindow
 from voice_typer.gui.shortcuts import ShortcutRecorder
 from voice_typer.gui.updates import UpdatesMixin
 from voice_typer.gui.wizard import WelcomeWizard
@@ -31,7 +32,7 @@ from voice_typer.tray import Tray
 
 
 class Window(HomePage, DictionaryPage, ModelsPage, SettingsPage, WritingPage,
-             ReadingPage, HelpPage, ShortcutRecorder, WelcomeWizard, UpdatesMixin):
+             ReadingPage, ReviewWindow, HelpPage, ShortcutRecorder, WelcomeWizard, UpdatesMixin):
     def __init__(self, engine: Engine):
         self.engine = engine
         self.config = engine.config
@@ -334,7 +335,7 @@ class Window(HomePage, DictionaryPage, ModelsPage, SettingsPage, WritingPage,
         return languages.short(self.config.language)
 
     def _handle(self, kind: str, payload) -> None:
-        if self._handle_reading(kind, payload):
+        if self._handle_reading(kind, payload) or self._handle_correct(kind, payload):
             return
         if kind == "model_loading":
             key = "status_loading" if models.is_downloaded(payload) else "status_downloading"

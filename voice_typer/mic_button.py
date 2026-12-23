@@ -222,6 +222,7 @@ class MicButton:
                       command=then(self.engine.paste_last))
         m.add_command(label=t("mb_undo"), command=then(self.engine.undo_last))
         m.add_separator()
+        m.add_command(label=t("mb_correct"), command=then(self.engine.correct_text))
         if self.engine.reader.active:
             m.add_command(label=t("mb_read_stop"), command=then(self.engine.reader.stop))
         else:

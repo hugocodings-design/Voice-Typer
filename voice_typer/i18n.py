@@ -1080,3 +1080,69 @@ def pretty_hotkey(lang: str, combo: str) -> str:
     names = KEY_NAMES.get(lang, KEY_NAMES["en"])
     parts = [p.strip() for p in combo.split("+") if p.strip()]
     return " + ".join(names.get(p, p.upper() if len(p) <= 3 else p.title()) for p in parts)
+
+# ---- correction of a text already written (engine_correct.py, gui/review.py)
+STRINGS["fr"].update({
+    "cr_card": "Corriger mon texte",
+    "cr_card_sub": "Corrige les fautes du texte surligné ou, si rien n'est surligné, de tout le champ où se trouve le "
+                   "curseur (sans la signature ni les courriels cités). Vos mots, vos chiffres et les mots de votre "
+                   "dictionnaire ne changent pas. Tout reste sur votre PC. Aussi dans le menu du bouton micro flottant.",
+    "cr_auto": "Corriger sans demander",
+    "cr_auto_sub": "Les corrections sûres se font d'un coup, sans fenêtre. Le raccourci « Annuler la dernière dictée » "
+                   "remet le texte comme avant.",
+    "cr_title": "Corrections", "cr_head": "{n} corrections proposées", "cr_head_one": "1 correction proposée",
+    "cr_sub": "Décochez ce que vous refusez. Les propositions incertaines ne sont pas cochées.",
+    "cr_all": "Tout cocher / décocher", "cr_apply": "Corriger ({n})", "cr_apply_one": "Corriger (1)",
+    "cr_add": "Ajouter au dictionnaire", "cr_added": "Ajouté", "cr_unknown": "mot inconnu",
+    "cr_help_key": "Corriger les fautes du texte surligné ou de tout le champ",
+    "rec_target_correct": "corriger mon texte", "mb_correct": "Corriger mon texte",
+    "overlay_correcting": "Recherche des fautes…",
+    "correct_none": "Aucune faute trouvée.", "correct_none_short": "Aucune faute trouvée",
+    "corrected": "{n} corrections faites.", "corrected_short": "{n} corrections faites",
+    "corrected_one": "1 correction faite.", "corrected_one_short": "1 correction faite",
+    "corrected_part": "{n} corrections faites sur {total} : le texte a changé entre-temps. Relancez la correction.",
+    "corrected_part_short": "{n} sur {total} : relancez la correction",
+    "correct_copied": "Cette application ne laisse pas remplacer les mots : le texte corrigé est copié. Surlignez l'ancien "
+                      "et faites Ctrl+V.",
+    "correct_copied_short": "Texte corrigé copié : Ctrl+V",
+    "correct_error": "La correction a échoué : {err}", "correct_error_short": "La correction a échoué",
+    "correct_no_no_field": "Aucun texte trouvé : surlignez le texte à corriger.",
+    "correct_no_no_field_short": "Surlignez le texte à corriger",
+    "correct_no_empty": "Il n'y a rien à corriger dans ce champ.", "correct_no_empty_short": "Rien à corriger ici",
+    "correct_no_password": "Voice Typer ne lit jamais un champ de mot de passe.",
+    "correct_no_password_short": "Champ de mot de passe : non lu",
+    "correct_no_too_long": "Texte trop long pour une seule fois : surlignez une partie (environ deux pages).",
+    "correct_no_too_long_short": "Trop long : surlignez une partie",
+})
+STRINGS["en"].update({
+    "cr_card": "Correct my text",
+    "cr_card_sub": "Fixes the mistakes in the highlighted text or, with nothing highlighted, in the whole field where the "
+                   "cursor is (without the signature or quoted e-mails). Your wording, your numbers and the words of your "
+                   "dictionary stay as they are. Everything stays on your PC. Also in the floating mic button's menu.",
+    "cr_auto": "Correct without asking",
+    "cr_auto_sub": "Sure corrections are made at once, with no window. The \"Undo the last dictation\" shortcut puts "
+                   "the text back.",
+    "cr_title": "Corrections", "cr_head": "{n} corrections suggested", "cr_head_one": "1 correction suggested",
+    "cr_sub": "Untick what you don't want. Uncertain suggestions are not ticked.",
+    "cr_all": "Tick / untick all", "cr_apply": "Correct ({n})", "cr_apply_one": "Correct (1)",
+    "cr_add": "Add to dictionary", "cr_added": "Added", "cr_unknown": "unknown word",
+    "cr_help_key": "Fix the mistakes in the highlighted text or the whole field",
+    "rec_target_correct": "correct my text", "mb_correct": "Correct my text",
+    "overlay_correcting": "Looking for mistakes…",
+    "correct_none": "No mistakes found.", "correct_none_short": "No mistakes found",
+    "corrected": "{n} corrections made.", "corrected_short": "{n} corrections made",
+    "corrected_one": "1 correction made.", "corrected_one_short": "1 correction made",
+    "corrected_part": "{n} of {total} corrections made: the text changed meanwhile. Run the correction again.",
+    "corrected_part_short": "{n} of {total}: run it again",
+    "correct_copied": "This app doesn't let words be replaced: the corrected text is copied. Highlight the old text and "
+                      "press Ctrl+V.",
+    "correct_copied_short": "Corrected text copied: Ctrl+V",
+    "correct_error": "The correction failed: {err}", "correct_error_short": "The correction failed",
+    "correct_no_no_field": "No text found: highlight the text to correct.",
+    "correct_no_no_field_short": "Highlight the text to correct",
+    "correct_no_empty": "There is nothing to correct in this field.", "correct_no_empty_short": "Nothing to correct here",
+    "correct_no_password": "Voice Typer never reads a password field.",
+    "correct_no_password_short": "Password field: not read",
+    "correct_no_too_long": "Too long for one go: highlight a part (about two pages).",
+    "correct_no_too_long_short": "Too long: highlight a part",
+})

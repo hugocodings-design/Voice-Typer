@@ -56,6 +56,8 @@ class Config:
     dash_spaced: bool = True        # « tiret » between two words: " - " (True) or joined "mot-mot" — symbols.py
     end_punctuation: bool = True    # close the last sentence ("." / "?") when Whisper forgot — punctuation.py
     remove_fillers: bool = True     # drop "euh", "hum", "um" and repeated words ("le le") — cleanup.py
+    correct_hotkey: str = ""       # fix the mistakes of the selection or of the field ("" = off, engine_correct.py)
+    correct_auto: bool = False     # without showing the corrections first
     rewrite_hotkey: str = ""        # rewrite the selected text with a preset ("" = off)
     rewrite_preset: str = "fix"     # preset id used by rewrite_hotkey
     # Reading the selected text aloud (reader.py, voices.py): local voices, on the processor
