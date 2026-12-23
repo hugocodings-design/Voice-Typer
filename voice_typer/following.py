@@ -141,8 +141,8 @@ class _Automation:
         return count.value, lambda i: self._get(found, 4, (ctypes.c_int, i))
 
     def pdf(self, hwnd: int):
-        """(title, page displayed, number of pages, pages ready, text(a, b) of the pages a … b-1) of the PDF shown in
-        this browser window; None when it shows something else."""
+        """(title, page displayed, number of pages, pages ready, text(a, b) of the pages a … b-1,
+        part(a, b) their range, text pattern) of the PDF shown in this browser window; None when it shows something else."""
         is_document = self._get(self._uia, 23, (ctypes.c_int, _CONTROL_TYPE),
                                 (_Variant, _Variant(3, (0, 0, 0), _DOCUMENT, 0)))            # CreatePropertyCondition
         count, document = self._all(self.from_window(hwnd), _DESCENDANTS, is_document)
@@ -164,16 +164,16 @@ class _Automation:
         ready = number(kids - 1)
         shift = next((k - 1 for k in range(min(kids, 4)) if number(k) == 1), None)   # what stands before page 1
         if pattern is None or not ready or shift is None or number(ready + shift) != ready:
-            return title, page, total, 0, None
+            return title, page, total, 0, None, None, None
 
-        def text(a: int, b: int) -> str:
+        def part_of(a: int, b: int):
             part = self._get(pattern, 7)
             self._move(part, _START, self._get(pattern, 4, (ctypes.c_void_p, kid(a + shift))), _START)
             if b <= ready:
                 self._move(part, _END, self._get(pattern, 4, (ctypes.c_void_p, kid(b + shift))), _START)
-            return self.text(part)
+            return part
 
-        return title, page, total, ready, text
+        return title, page, total, ready, lambda a, b: self.text(part_of(a, b)), part_of, pattern
 
 
 _PAGE_SHOWN = re.compile(r"^(.*?)\n(\d{1,5})\n/\n(\d{1,5})\n", re.S)

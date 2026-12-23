@@ -33,6 +33,12 @@ class ReadingPage:
         ttk.Label(c, text=self.t("rd_continue_sub"), style="Muted.TLabel", wraplength=680, justify="left").pack(
             anchor="w", pady=(4, 0))
 
+        self.read_trace_var = tk.BooleanVar(value=self.config.read_trace)
+        ttk.Checkbutton(c, text=self.t("rd_trace"), style="Switch.TCheckbutton", variable=self.read_trace_var,
+                        command=self._on_read_trace).pack(anchor="w", pady=(14, 0))
+        ttk.Label(c, text=self.t("rd_trace_sub"), style="Muted.TLabel", wraplength=680, justify="left").pack(
+            anchor="w", pady=(4, 0))
+
         # --- voices
         c = self._card(body, self.t("rd_voice_title"), self.t("rd_voice_sub"), **pad)
         self.voice_rows: dict[str, dict] = {}
@@ -124,6 +130,10 @@ class ReadingPage:
 
     def _on_read_continue(self) -> None:
         self.config.read_continue = self.read_continue_var.get()
+        self.config.save()
+
+    def _on_read_trace(self) -> None:
+        self.config.read_trace = self.read_trace_var.get()
         self.config.save()
 
     def _set_read_hotkey(self, combo: str) -> None:

@@ -96,6 +96,12 @@ Separate project and repo from Speechify (`../SPEECHIFY HUGO`).
   pages/s), selection not reported meanwhile → the selected words are searched on the page shown in the toolbar (then
   its neighbours; first occurrence), pages collected by a thread, passed to `Reader.speak(more=iterator)`; pressing the
   shortcut again while « Préparation du texte… » cancels. `reader.clean` rejoins words cut at line ends (U+0002, "-")
+- Highlight of the word being read (`config.read_trace`, on by default): `pacing.word_times` estimates when each word is
+  said (letters + silences matched with commas, ~0.15 s off: the voices give no timing), `Reader.now()` = word heard now,
+  `tracing.py` `Tracer` = one thread per reading: `_Page` (selection start, or the PDF page displayed; `align` compares
+  letters and digits only; UIA rectangles, `ScrollIntoView` only when the reading leaves the visible part, never when the
+  user scrolled away), `_Marker` = own Win32 layered windows (`UpdateLayeredWindow`, click-through, per-monitor DPI
+  thread). Hidden when another window or browser tab covers the text. COM pointers never leave that thread
 - Faithful e-mails (0.20.23): preset flag `faithful` (« Garder mes phrases exactes », settings v6 sets it on
   `email` / `email_subject`): `WriterMixin._faithful_email` = `compose.format_email` (dictated greeting or « Bonjour, »,
   paragraphs of 2 sentences, dictated closing or « Merci, ») + `finish_signature`, no AI on the body, instructions

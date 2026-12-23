@@ -8,6 +8,7 @@ from voice_typer.following import text_after_selection
 from voice_typer.hotkey import Hotkey
 from voice_typer.output import copy_selection
 from voice_typer.reader import Reader
+from voice_typer.tracing import Tracer
 
 
 class ReaderMixin:
@@ -65,7 +66,10 @@ class ReaderMixin:
                     self._emit("reading_done")
                     return
                 self.read_text(text, more=more)
+                if not self.reader.active:
+                    cancel.set()                    # nothing to read: the highlight stops waiting
             except Exception as exc:  # noqa: BLE001
+                cancel.set()
                 traceback.print_exc()
                 self._emit("read_error", f"{type(exc).__name__}: {exc}")
             finally:
@@ -77,6 +81,8 @@ class ReaderMixin:
         """(text, iterator of what comes later or None): the selection; with « lecture en continu », also what
         follows it (or follows the cursor)."""
         selected = copy_selection()
+        if self.config.read_trace and (selected.strip() or self.config.read_continue):
+            Tracer(self.reader, selected, self._reading_over(cancel))
         if not self.config.read_continue:
             return selected, None
         found = text_after_selection(selected, self._reading_over(cancel), lambda: self._emit("read_preparing"))
@@ -101,6 +107,8 @@ class ReaderMixin:
         if not text.strip():
             self._emit("read_empty")
             return
+        if voice is not None:                        # a sample from the « Lecture » page
+            self._read_cancel.set()
         voice = voice or self.reading_voice(text[:2000])
         if voice is None:
             self._emit("read_no_voice")

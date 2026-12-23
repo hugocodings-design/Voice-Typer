@@ -1005,6 +1005,8 @@ STRINGS["fr"].update({
     "rd_key_title": "Lire le texte sélectionné",
     "rd_key_sub": "Surlignez du texte dans n'importe quelle application (courriel, page web, PDF…), puis appuyez sur ce "
                   "raccourci. Appuyez de nouveau pour arrêter. Aussi dans le menu du bouton micro flottant (clic droit).",
+    "rd_trace": "Surligner le mot en cours de lecture",
+    "rd_trace_sub": "Un surligneur vert suit la voix, directement dans l'application où se trouve le texte.",
     "rd_continue": "Lecture en continu",
     "rd_continue_sub": "Après la sélection, la lecture continue jusqu'à la fin du texte ou jusqu'à ce que vous appuyiez "
                        "de nouveau sur le raccourci. Sans sélection, elle part du curseur. Fonctionne là où "
@@ -1038,6 +1040,8 @@ STRINGS["en"].update({
     "rd_key_title": "Read the selected text",
     "rd_key_sub": "Highlight text in any app (e-mail, web page, PDF…), then press this shortcut. Press it again to "
                   "stop. Also in the floating mic button's menu (right-click).",
+    "rd_trace": "Highlight the word being read",
+    "rd_trace_sub": "A green highlight follows the voice, right in the app that shows the text.",
     "rd_continue": "Keep reading",
     "rd_continue_sub": "After the selection, reading goes on to the end of the text, or until you press the shortcut "
                        "again. With nothing selected, it starts at the cursor. Works where the app gives its text "
