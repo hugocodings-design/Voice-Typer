@@ -93,6 +93,8 @@ class WriterMixin:
         from voice_typer.compose import preset_flags
 
         add_signature, subject = preset_flags(preset)
+        if preset.get("faithful"):     # « Garder mes phrases exactes »: laid out by code, the AI never rewrites
+            return self._faithful_email(text, add_signature, subject)
         client = self.home_client()
         if client is not None:   # « PC à la maison »: same rules, run on the home PC's graphics card
             from voice_typer import home
@@ -116,6 +118,50 @@ class WriterMixin:
         return self._final_check(
             self.rewrite_local(text, instructions, self.config.signature, add_signature, subject),
             add_signature, subject, text)
+
+    def _faithful_email(self, text: str, add_signature: bool, subject: bool) -> str:
+        """The dictation word for word as an e-mail (compose.format_email): greeting, paragraphs, closing and
+        signature by code. Only the subject, when wanted, comes from the AI (home PC first, else this PC)."""
+        lang = compose.detect_language(text, self.config.language or "fr")
+        out = compose.format_email(text, lang)
+        sig = self.config.signature_en if lang == "en" and self.config.signature_en.strip() else self.config.signature
+        out = compose.finish_signature(out, sig, add_signature, self.config.signature_blank_line)
+        self.last_rewrite_timings = {"rewrite": 0.0}
+        title = ""
+        if subject:
+            started = time.perf_counter()
+            title = self._subject_only(out, text, lang == "en")
+            self.last_rewrite_timings["subject"] = time.perf_counter() - started
+            if title:
+                out = compose.with_subject(out, title, lang)
+        return self._final_check(out, add_signature, bool(title))
+
+    def _subject_only(self, body: str, dictation: str, english: bool) -> str:
+        client = self.home_client()
+        if client is not None:
+            from voice_typer import home
+
+            try:
+                title = client.subject(body, dictation, english, self.config.writing_model)
+                self.last_rewrite_timings["home_ai"] = 1.0
+                return compose.strip_cjk(title)
+            except home.HomeError:
+                pass        # older Home Connections (no /v1/subject) or unreachable: this PC writes it
+        try:
+            with self._writer_lock:
+                if self.writer is None or self.writer.source != self.config.writing_model:
+                    source = self.config.writing_model
+                    self._emit("writer_loading", source)
+                    started = time.perf_counter()
+                    self.writer = self._make_writer()
+                    self._emit("writer_loaded", (source, self.writer.device, time.perf_counter() - started))
+                title = self.writer.subject_for(body, dictation, english)
+                if not self.config.writer_preload and self.home_client() is None:
+                    self.writer = None
+                return title
+        except Exception:  # noqa: BLE001 — no subject rather than no e-mail
+            traceback.print_exc()
+            return ""
 
     def _final_check(self, out: str, add_signature: bool, subject: bool, dictation: str = "") -> str:
         """Last check on THIS PC, whoever wrote the e-mail (a home PC may run older code): no "Objet :" label, the

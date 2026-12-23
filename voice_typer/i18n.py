@@ -342,6 +342,8 @@ STRINGS["fr"].update({
     "wr_new": "Nouveau", "wr_duplicate": "Dupliquer", "wr_new_name": "Nouveau préréglage",
     "wr_copy_suffix": "(copie)",
     "wr_name": "Nom", "wr_hotkey": "Raccourci", "wr_remove_key": "Retirer",
+    "wr_faithful": "Garder mes phrases exactes : salutation, paragraphes, formule de politesse et signature ajoutés "
+                   "sans que l'IA réécrive (instantané ; l'IA écrit seulement l'objet, et les consignes ne servent pas)",
     "wr_uppercase": "Tout écrire en MAJUSCULES (sans consignes : instantané, sans l'IA)",
     "wr_instructions": "Consignes pour l'IA",
     "wr_instructions_hint": "Décrivez le résultat voulu (ton, salutation, paragraphes…). La signature et l'objet se "
@@ -429,6 +431,8 @@ STRINGS["en"].update({
     "wr_col_name": "Preset", "wr_col_key": "Shortcut",
     "wr_new": "New", "wr_duplicate": "Duplicate", "wr_new_name": "New preset", "wr_copy_suffix": "(copy)",
     "wr_name": "Name", "wr_hotkey": "Shortcut", "wr_remove_key": "Remove",
+    "wr_faithful": "Keep my exact sentences: greeting, paragraphs, closing and signature added without the AI "
+                   "rewriting anything (instant; the AI only writes the subject, the instructions are not used)",
     "wr_uppercase": "Write everything in CAPITALS (no instructions: instant, no AI)",
     "wr_instructions": "Instructions for the AI",
     "wr_instructions_hint": "Describe the result you want (tone, greeting, paragraphs…). The signature and the "
@@ -779,6 +783,8 @@ STRINGS["fr"].update({
     "set_close_quit": "Quitter complètement Voice Typer",
     "set_close_ask": "Me demander",
     "set_remove_fillers": "Retirer les hésitations (euh, hum…) et les mots répétés",
+    "set_dash_spaced": "Dire « tiret » laisse un espace de chaque côté (« Prospection - le client ») au lieu de "
+                       "coller les mots (« Jean-Pierre »). « Trait d'union » colle toujours.",
     "set_end_punctuation": "Toujours terminer la phrase par un point (ou « ? » pour une question)",
     "set_numbers_digits": "Écrire les nombres en chiffres (« vingt-cinq » → 25, « dix pour cent » → 10 %)",
     "set_mic_button": "Bouton micro flottant (clic = dicter, clic droit = menu)",
@@ -891,6 +897,8 @@ STRINGS["en"].update({
     "set_close_quit": "Quit Voice Typer completely",
     "set_close_ask": "Ask me",
     "set_remove_fillers": "Remove hesitations (um, uh…) and repeated words",
+    "set_dash_spaced": "Saying “tiret” (French) leaves a space on each side (“Prospection - le client”) instead of "
+                       "joining the words (“Jean-Pierre”). “Hyphen” always joins.",
     "set_end_punctuation": "Always end the sentence with a period (or \"?\" for a question)",
     "set_numbers_digits": "Write numbers as digits (\"twenty-five\" → 25, \"ten percent\" → 10%)",
     "set_mic_button": "Floating mic button (click = dictate, right-click = menu)",

@@ -29,7 +29,7 @@ PORTABLE = (
     "read_hotkey", "read_voice_fr", "read_voice_en", "read_speed",
     # output
     "output", "trailing_space", "keep_in_clipboard", "voice_commands",
-    "sounds", "dictation_audio", "remove_fillers", "end_punctuation", "numbers_as_digits", "speed_mode", "all_cores",
+    "sounds", "dictation_audio", "remove_fillers", "end_punctuation", "dash_spaced", "numbers_as_digits", "speed_mode", "all_cores",
     # interface
     "overlay", "mic_button", "close_action", "ui_language", "theme", "history_enabled", "auto_update",
 )

@@ -221,8 +221,9 @@ _ARTICLES = {"fr": {"le", "un", "du", "au", "ce", "des", "les", "ces", "mon", "t
              "en": {"the", "a", "an", "this", "that"}}
 
 
-def _hyphens(text: str, lang: str) -> str:
-    """« Jean tiret Pierre » → Jean-Pierre, « porte trait d'union monnaie » → porte-monnaie, « tiret » at the start of
+def _hyphens(text: str, lang: str, dash_spaced: bool = False) -> str:
+    """« Jean tiret Pierre » → Jean-Pierre (« Prospection - le client » with `dash_spaced`, Réglages, 0.20.23:
+    « trait d'union » always joins), « porte trait d'union monnaie » → porte-monnaie, « tiret » at the start of
     a line → "- " (list), « un tiret » / « le tiret » (the word itself) is left alone. « tiret bas » is "_" (done
     before)."""
     words = _alt(_HYPHEN_WORDS[lang])
@@ -248,26 +249,87 @@ def _hyphens(text: str, lang: str) -> str:
             out.append(" -" + (" " if nxt else ""))
             last = m.end() + (nxt.end() if nxt else 0)
             continue
+        spaced = dash_spaced and not re.match(r"trait", m.group(0), re.I)
         if prev and nxt:
             out.append(before[:prev.end(1)])
-            out.append("-")
+            out.append(" - " if spaced else "-")
             last = m.end() + nxt.end()
         elif prev:     # at the end: « … tiret » → "…-"
             out.append(before[:prev.end(1)])
-            out.append("-")
+            out.append(" -" if spaced else "-")
             last = m.end()
     out.append(text[last:])
     return "".join(out)
 
 
-def apply(text: str, language: str | None) -> str:
-    """Spoken symbols → symbols, spoken addresses → addresses. language None (auto) tries French then English."""
+# Whisper sometimes writes the dash itself, glued: « prospection tiret le client » → "Prospection-le client", so we
+# never see « tiret ». A French hyphen never joins a word to a determiner followed by a noun (« dis-le », « prends-la »
+# are followed by a pronoun, a preposition or nothing), so with `dash_spaced` that one becomes " - " (0.20.24).
+_DETERMINERS = ("le", "la", "les", "l'", "l’", "un", "une", "des", "du", "mon", "ma", "mes", "ton", "ta", "tes",
+                "son", "sa", "ses", "notre", "nos", "votre", "vos", "leur", "leurs", "ce", "cet", "cette", "ces")
+_NOT_A_NOUN = {"moi", "toi", "lui", "leur", "nous", "vous", "y", "en", "à", "a", "au", "aux", "avec", "pour",
+               "de", "dans", "sur", "sous", "par", "chez", "et", "ou", "mais", "donc", "ici", "là", "maintenant",
+               "demain", "aujourd'hui", "vite", "bien", "encore", "aussi", "ensemble", "tout", "toujours", "plus",
+               "pas", "ne", "svp", "s'il"}
+_GLUED_DASH = re.compile(
+    r"(?<=[A-Za-zÀ-ÿ]{3})[-‐](" + "|".join(re.escape(d) for d in sorted(_DETERMINERS, key=len, reverse=True))
+    + r")(?:(?<=['’])|[ \t]+)([A-Za-zÀ-ÿ'’]+)", re.I)
+
+
+def _space_glued_dash(text: str) -> str:
+    def fix(m):
+        if m.group(2).lower() in _NOT_A_NOUN or m.group(2).lower().startswith("qu"):   # « est-ce que »
+            return m.group(0)
+        sep = "" if m.group(1)[-1] in "'’" else " "
+        return f" - {m.group(1)}{sep}{m.group(2)}"
+    return _real_hyphen_or_space(_GLUED_DASH.sub(fix, text))
+
+
+# 0.20.25: Whisper glues it before any word too: « Prospection-aller de l'avant ». A dash typed by Whisper between two
+# ordinary words is spaced unless it looks like a real French hyphen: a pronoun / particle after it (« dis-moi »,
+# « celui-ci », « peut-être »), a compound's usual first part (« compte-rendu », « après-midi », « porte-parole »),
+# a short first part (« est-ce », « mi-temps »), a learned prefix ending in -o (« socio-économique »), a proper noun
+# (« Jean-Pierre ») or a number (« vingt-deux »).
+_HYPHEN_AFTER = {"moi", "toi", "lui", "leur", "nous", "vous", "le", "la", "les", "y", "en", "on", "il", "elle",
+                 "ils", "elles", "je", "tu", "ce", "ci", "là", "même", "mêmes", "être", "bas", "dessus", "dessous",
+                 "delà", "dedans", "dehors", "devant", "derrière", "clé", "clés", "cadre", "cadres", "cadeau",
+                 "cadeaux", "type", "types", "up", "in", "out", "on", "off", "back", "end", "mail", "mails"}
+_HYPHEN_BEFORE = {
+    "après", "avant", "arrière", "sous", "contre", "entre", "demi", "semi", "anti", "auto", "extra", "ultra",
+    "super", "hyper", "multi", "inter", "intra", "infra", "vice", "post", "quasi", "porte", "garde", "lave", "tire",
+    "pare", "coupe", "couvre", "sèche", "essuie", "ouvre", "presse", "casse", "chasse", "cache", "gratte", "passe",
+    "abat", "brise", "perce", "serre", "taille", "chauffe", "compte", "code", "haut", "bien", "savoir", "grand",
+    "grande", "petit", "petite", "belle", "beau", "arc", "chef", "week", "check", "follow", "plate", "chou",
+    "nord", "ouest", "libre", "self", "lieu", "pause", "point", "rendez", "celui", "celle", "ceux", "celles",
+    "peut", "quatre", "cinq", "sept", "huit", "neuf", "vingt", "trente", "quarante", "cinquante", "soixante",
+    "cent", "mille", "trois", "deux", "franco", "laisser", "hors", "faire", "état", "états", "non"}
+_WORD_DASH_WORD = re.compile(   # never inside an address: nothing glued with @ . / around it
+    r"(?<![\w'’@./-])([A-Za-zÀ-ÿ]+)[-‐]([A-Za-zÀ-ÿ]+)(?![\w'’@/-])(?!\.\w)")
+
+
+def _real_hyphen_or_space(text: str) -> str:
+    def fix(m):
+        a, b = m.group(1), m.group(2)
+        al, bl = a.lower(), b.lower()
+        all_caps = a.isupper() and b.isupper()
+        if (len(a) < 4 or bl in _HYPHEN_AFTER or al in _HYPHEN_BEFORE or al.endswith("o")
+                or (b[0].isupper() and not all_caps)):
+            return m.group(0)
+        return f"{a} - {b}"
+    return _WORD_DASH_WORD.sub(fix, text)
+
+
+def apply(text: str, language: str | None, dash_spaced: bool = False) -> str:
+    """Spoken symbols → symbols, spoken addresses → addresses. language None (auto) tries French then English.
+    `dash_spaced` (config.dash_spaced): « tiret » between two words gives " - " instead of joining them."""
     if not text:
         return text
     for lang in _langs(language):
         text = _replace_symbols(text, lang)
         text = _assemble(text, lang)
-        text = _hyphens(text, lang)
+        text = _hyphens(text, lang, dash_spaced)
+        if dash_spaced and lang == "fr":
+            text = _space_glued_dash(text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"[ \t]+([,.])(?=\s|$)", r"\1", text)
     return text.strip(" \t")

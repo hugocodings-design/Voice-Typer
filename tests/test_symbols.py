@@ -115,3 +115,55 @@ def test_hyphen_en_and_auto():
     assert symbols.apply("a well hyphen known fact", "en") == "a well-known fact"
     assert symbols.apply("the hyphen is long", "en") == "the hyphen is long"
     assert symbols.apply("Jean tiret Pierre", None) == "Jean-Pierre"
+
+
+# ---- 0.20.23: Réglages « tiret » with spaces ---------------------------------------------------------------------
+def test_dash_spaced_setting():
+    said = "Prospection tiret le client a suspendu récemment."
+    assert symbols.apply(said, "fr") == "Prospection-le client a suspendu récemment."
+    assert symbols.apply(said, "fr", dash_spaced=True) == "Prospection - le client a suspendu récemment."
+    assert symbols.apply("Prospection-tiret-le client", "fr", True) == "Prospection - le client"
+    assert symbols.apply("porte trait d'union monnaie", "fr", True) == "porte-monnaie"     # always joined
+    assert symbols.apply("marie tiret eve a commercial gmail point com", "fr", True) == "marie-eve@gmail.com"
+    assert symbols.apply("tiret pain", "fr", True) == "- pain"
+
+
+# ---- 0.20.24: Whisper writes the dash itself, glued ------------------------------------------------------------
+def test_dash_spaced_when_whisper_types_the_dash():
+    assert symbols.apply("Prospection-le client a suspendu récemment.", "fr", True) == \
+        "Prospection - le client a suspendu récemment."
+    assert symbols.apply("Suivi-l'appel est prévu.", "fr", True) == "Suivi - l'appel est prévu."
+    assert symbols.apply("Prospection-le client", None, True) == "Prospection - le client"
+    # real French hyphens stay
+    for kept in ("Dis-le moi.", "Prends-la avec toi.", "Jean-Pierre arrive.", "Est-ce que tu viens?",
+                 "Fais-le maintenant.", "peut-être le client", "Donne-les à Marie."):
+        assert symbols.apply(kept, "fr", True) == kept
+    # switch off: nothing changes
+    assert symbols.apply("Prospection-le client", "fr") == "Prospection-le client"
+
+
+def test_settings_v7_turns_dash_spaced_on(tmp_path, monkeypatch):
+    import json
+
+    from voice_typer import config
+
+    f = tmp_path / "settings.json"
+    f.write_text(json.dumps({"settings_version": 6, "dash_spaced": False}), encoding="utf-8")
+    monkeypatch.setattr(config, "SETTINGS_FILE", f)
+    cfg = config.Config.load()
+    assert cfg.dash_spaced is True and cfg.settings_version == 7
+    f.write_text(json.dumps({"settings_version": 7, "dash_spaced": False}), encoding="utf-8")
+    assert config.Config.load().dash_spaced is False      # chosen after the move: kept
+
+
+# ---- 0.20.25: Whisper glues the dash before any word ----------------------------------------------------------
+def test_dash_spaced_glued_before_any_word():
+    assert symbols.apply("Prospection-aller de l'avant.", "fr", True) == "Prospection - aller de l'avant."
+    assert symbols.apply("PROSPECTION-ALLER DE L'AVANT", "fr", True) == "PROSPECTION - ALLER DE L'AVANT"
+    for kept in ("Dis-moi tout.", "Celui-ci est bon.", "Peut-être demain.", "Le compte-rendu est prêt.",
+                 "Jean-Pierre arrive.", "Rendez-vous demain.", "Trente-deux cartes.", "Le week-end prochain.",
+                 "Une approche socio-économique.", "Après-midi libre.", "Pensez-vous venir?", "Allons-y.",
+                 "Le porte-parole parle.", "Le bien-être.", "Le mot-clé.", "Un e-mail.",
+                 "Écris à marie-eve@gmail.com demain.", "Va sur www.mon-site.com maintenant."):
+        assert symbols.apply(kept, "fr", True) == kept
+    assert symbols.apply("Prospection-aller de l'avant.", "fr") == "Prospection-aller de l'avant."

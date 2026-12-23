@@ -47,7 +47,7 @@ def settings_file(tmp_path, monkeypatch):
 
 def test_defaults_when_missing(settings_file):
     cfg = config_mod.Config.load()
-    assert cfg.ui_language == "fr" and cfg.presets and cfg.settings_version == 5
+    assert cfg.ui_language == "fr" and cfg.presets and cfg.settings_version == 7
 
 
 def test_v1_cpu_migrates_to_auto(settings_file):

@@ -13,7 +13,7 @@ import os
 import threading
 from pathlib import Path
 
-from voice_typer import home
+from voice_typer import compose, home
 
 LOCAL_URL = "http://127.0.0.1:8765"
 CHECK_EVERY = 60.0
@@ -108,9 +108,11 @@ class HomeMixin:
             return
         models = {"whisper": self.config.model}
         preset = self.preset(preset_id) if preset_id is not None and hasattr(self, "preset") else None
-        if preset_id is not None and not (preset and preset.get("uppercase") and
-                                          not (preset.get("instructions") or "").strip()):
-            models["writer"] = self.config.writing_model     # « MAJUSCULES » alone needs no AI
+        no_ai = preset and (
+            (preset.get("uppercase") and not (preset.get("instructions") or "").strip())   # « MAJUSCULES » alone
+            or (preset.get("faithful") and not compose.preset_flags(preset)[1]))      # exact sentences, no subject
+        if preset_id is not None and not no_ai:
+            models["writer"] = self.config.writing_model
 
         def run():
             try:

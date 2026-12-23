@@ -91,6 +91,9 @@ class SettingsPage:
         self.endpunct_var = tk.BooleanVar(value=self.config.end_punctuation)
         ttk.Checkbutton(c, text=self.t("set_end_punctuation"), style="Switch.TCheckbutton",
                         variable=self.endpunct_var, command=self._on_end_punctuation).pack(anchor="w", pady=(8, 0))
+        self.dash_var = tk.BooleanVar(value=self.config.dash_spaced)
+        ttk.Checkbutton(c, text=self.t("set_dash_spaced"), style="Switch.TCheckbutton",
+                        variable=self.dash_var, command=self._on_dash_spaced).pack(anchor="w", pady=(8, 0))
         self.numbers_var = tk.BooleanVar(value=self.config.numbers_as_digits)
         ttk.Checkbutton(c, text=self.t("set_numbers_digits"), style="Switch.TCheckbutton",
                         variable=self.numbers_var, command=self._on_numbers).pack(anchor="w", pady=(8, 0))
@@ -460,6 +463,10 @@ class SettingsPage:
 
     def _on_end_punctuation(self) -> None:
         self.config.end_punctuation = self.endpunct_var.get()
+        self.config.save()
+
+    def _on_dash_spaced(self) -> None:
+        self.config.dash_spaced = self.dash_var.get()
         self.config.save()
 
     def _on_numbers(self) -> None:
