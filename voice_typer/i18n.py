@@ -1011,8 +1011,8 @@ STRINGS["fr"].update({
                        "l'application donne son texte (Chrome, Edge, Word…) ; ailleurs, seule la sélection est lue.",
     "read_no_rest": "Cette application ne donne pas la suite du texte : seule la sélection est lue.",
     "rd_voice_title": "Voix",
-    "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. Un "
-                    "seul téléchargement de 145 Mo donne 5 femmes et 5 hommes, en français et en anglais.",
+    "rd_voice_sub": "Une voix par langue : Voice Typer reconnaît la langue du texte et prend la bonne. De "
+                    "Sarah à Daniel, les dix voix viennent en un seul téléchargement de 145 Mo et parlent les deux langues.",
     "rd_voice_fr": "Textes en français", "rd_voice_en": "Textes en anglais",
     "rd_woman": "femme", "rd_man": "homme", "rd_british": "britannique",
     "rd_ready": "prête", "rd_size": "{mb} Mo",
